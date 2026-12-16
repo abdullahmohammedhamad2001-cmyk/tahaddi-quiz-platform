@@ -71,3 +71,10 @@ export const DEFAULT_TIME_LIMIT = 30;
 export const DEFAULT_POINTS = 10;
 export const MAX_IMPORT_ROWS = 1000;
 export const QUESTIONS_PER_PAGE = 20;
+
+// ---- Competitions
+export const COMPETITION_STATUS_LABELS = { draft: "مسودة", live: "جارية", paused: "متوقفة مؤقتاً", finished: "انتهت" } as const;
+export const LIFELINE_LABELS = { fiftyFifty: "حذف إجابتين", extraTime: "وقت إضافي" } as const;
+export const EXTRA_TIME_SECONDS = 15;
+export const CHALLENGE_MULTIPLIER = 2;
+export const COMPETITION_LIMITS = { minCount: 4, maxCount: 60, maxRounds: 6, maxLifelines: 3 } as const;

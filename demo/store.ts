@@ -118,6 +118,17 @@ export function resetDemo() {
   listeners.forEach((l) => l());
 }
 
+// another window of the demo (the projector) changed the data
+try {
+  addEventListener("storage", (e: StorageEvent) => {
+    if (e.key !== KEY) return;
+    state = load();
+    listeners.forEach((l) => l());
+  });
+} catch {
+  /* no window */
+}
+
 const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
 export const useDemo = () => useSyncExternalStore(subscribe, getState, getState);
 

@@ -91,3 +91,77 @@ export type ImportReport = {
   duplicates: number[];
   errors: { row: number; messages: string[] }[];
 };
+
+export type CompetitionStatus = "draft" | "live" | "paused" | "finished";
+export type CompetitionPhase = "intro" | "round_title" | "question" | "reveal" | "leaderboard" | "winner";
+export type Team = "A" | "B";
+export type LifelineKind = "fiftyFifty" | "extraTime";
+
+/** What the teacher chose when creating the competition (stored as JSON). */
+export type CompetitionSettings = {
+  questionTypes: QuestionType[];
+  subjectIds: string[];
+  chapters: string[];
+  categories: Category[];
+  count: number;
+  rounds: number;
+  /** seconds for every question; null = each question's own time */
+  timer: number | null;
+  /** points for every question; null = each question's own points */
+  points: number | null;
+  /** uses per team */
+  lifelines: Record<LifelineKind, number>;
+  /** last question of the last round counts double */
+  challenge: boolean;
+  /** after a wrong answer the other team may answer */
+  allowSteal: boolean;
+};
+
+export type Competition = Models.Row & {
+  schoolId: string;
+  name: string;
+  gradeId: string;
+  teamASectionId: string;
+  teamBSectionId: string;
+  settings: string | null;
+  status: CompetitionStatus;
+  phase: CompetitionPhase;
+  currentRound: number;
+  currentQuestionIndex: number;
+  hostUserId: string | null;
+  scoreA: number;
+  scoreB: number;
+  liveState: string | null;
+  winnerSectionId: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export type CompetitionQuestion = Models.Row & {
+  competitionId: string;
+  questionId: string;
+  order: number;
+  /** rounds + 1 marks the reserve (tie-breaker) question */
+  round: number;
+};
+
+export type CompetitionEvent = Models.Row & {
+  competitionId: string;
+  schoolId: string;
+  questionId: string | null;
+  sectionId: string | null;
+  isCorrect: boolean;
+  points: number;
+  responseTimeMs: number | null;
+  lifelineUsed: string | null;
+};
+
+export type SectionStat = Models.Row & {
+  sectionId: string;
+  schoolId: string;
+  gradeId: string;
+  totalPoints: number;
+  wins: number;
+  losses: number;
+  played: number;
+};

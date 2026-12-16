@@ -5,7 +5,8 @@ import { SAMPLE_QUESTIONS, samplePoints, sampleTime } from "../scripts/data/samp
 import { SUBJECTS } from "../scripts/data/subjects";
 import { addSeed, getState, row, type DemoState } from "./store";
 
-addSeed(() => {
+/** The subjects and questions, built fresh (phase 3 needs them for its own seed). */
+export function buildPhase2() {
   const subjects: Subject[] = SUBJECTS.flatMap((sub, i) =>
     sub.levels.map((level) => row({ name: sub.name, level, stream: sub.stream }, `sub-${i}-${level}`)),
   );
@@ -36,7 +37,8 @@ addSeed(() => {
     return { ...r, $createdAt: t, $updatedAt: t };
   });
   return { subjects, questions };
-});
+}
+addSeed(buildPhase2);
 
 export const demoSubjects = (s: DemoState = getState()) => (s.subjects as Subject[] | undefined) ?? [];
 export const demoQuestions = (s: DemoState = getState()) => (s.questions as Question[] | undefined) ?? [];
