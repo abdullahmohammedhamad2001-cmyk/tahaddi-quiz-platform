@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { getSchoolContext } from "@/lib/auth";
+import { listGrades, listMembers, listSections } from "@/lib/data";
+import { HomeView } from "./home-view";
+
+export const metadata: Metadata = { title: "لوحة المدرسة" };
+
+export default async function DashboardHome() {
+  const { user, school, isSchoolAdmin } = await getSchoolContext();
+  if (!school) return <HomeView user={user} school={null} isSchoolAdmin={isSchoolAdmin} grades={[]} sections={[]} teacherCount={0} />;
+
+  const [grades, sections, members] = await Promise.all([
+    listGrades(school.$id),
+    listSections(school.$id),
+    listMembers(school.teamId),
+  ]);
+  const teacherCount = members.filter((m) => m.roles.includes("teacher")).length;
+  return <HomeView user={user} school={school} isSchoolAdmin={isSchoolAdmin} grades={grades} sections={sections} teacherCount={teacherCount} />;
+}

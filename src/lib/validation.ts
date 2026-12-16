@@ -1,0 +1,78 @@
+import { z } from "zod";
+import { GOVERNORATES, LOGO_TYPES, MAX_LOGO_BYTES, SECTION_LETTERS } from "./constants";
+
+const hexColor = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, { error: "اختر لوناً صحيحاً" });
+
+const optionalText = (max: number, msg: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: msg })
+    .optional()
+    .transform((v) => (v ? v : null));
+
+export const loginSchema = z.object({
+  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  password: z.string().min(1, { error: "اكتب كلمة المرور" }),
+});
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2, { error: "اكتب اسمك (حرفان على الأقل)" }).max(128),
+  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
+});
+
+export const schoolSchema = z.object({
+  name: z.string().trim().min(3, { error: "اسم المدرسة 3 أحرف على الأقل" }).max(128, { error: "اسم المدرسة طويل جداً" }),
+  governorate: z.enum(GOVERNORATES, { error: "اختر المحافظة" }),
+  city: z.string().trim().min(2, { error: "اكتب المدينة أو القضاء" }).max(64),
+  principal: optionalText(128, "اسم المدير طويل جداً"),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+\s-]{0,20}$/, { error: "رقم الهاتف غير صحيح" })
+    .optional()
+    .transform((v) => (v ? v : null)),
+  colorPrimary: hexColor,
+  colorSecondary: hexColor,
+});
+
+export const gradeSchema = z.object({
+  level: z.coerce.number({ error: "اختر الصف" }).int().min(1, { error: "اختر الصف" }).max(6),
+  stream: z.enum(["scientific", "literary", "general"], { error: "اختر الفرع" }),
+  name: z.string().trim().min(2, { error: "اكتب اسم الصف" }).max(64, { error: "اسم الصف طويل جداً" }),
+});
+
+export const sectionSchema = z.object({
+  gradeId: z.string().min(1, { error: "اختر الصف" }).max(36),
+  letter: z.enum(SECTION_LETTERS, { error: "اختر حرف الشعبة" }),
+  color: hexColor,
+  displayName: z.string().trim().max(96, { error: "الاسم طويل جداً" }).optional(),
+});
+
+export const sectionUpdateSchema = z.object({
+  sectionId: z.string().min(1).max(36),
+  color: hexColor,
+  displayName: z.string().trim().min(2, { error: "اكتب اسم الشعبة" }).max(96, { error: "الاسم طويل جداً" }),
+});
+
+export const teacherSchema = z.object({
+  name: z.string().trim().min(2, { error: "اكتب اسم المعلم" }).max(128),
+  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
+  role: z.enum(["teacher", "admin"], { error: "اختر الصلاحية" }),
+});
+
+/** Optional image upload (logo). Returns null when no file was chosen. */
+export function readImageFile(value: FormDataEntryValue | null): { file: File | null; error?: string } {
+  if (!value || typeof value === "string" || value.size === 0) return { file: null };
+  if (!LOGO_TYPES.includes(value.type)) return { file: null, error: "الصورة لازم تكون PNG أو JPG أو WEBP" };
+  if (value.size > MAX_LOGO_BYTES) return { file: null, error: "حجم الصورة أكبر من 5 ميغابايت" };
+  return { file: value };
+}
+
+export function fieldErrors(err: z.ZodError) {
+  return z.flattenError(err).fieldErrors as Record<string, string[] | undefined>;
+}

@@ -6,21 +6,39 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "appwrite:setup": "tsx --env-file=.env.local scripts/setup-appwrite.ts",
+    "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "shield:template": "node scripts/make-shield-template.mjs",
+    "shield:preview": "node scripts/shield-preview.mjs",
+    "demo:build": "node demo/build.mjs",
+    "demo:check": "node demo/build.mjs --check"
   },
   "dependencies": {
+    "appwrite": "^30.1.0",
     "next": "16.5.2",
+    "node-appwrite": "^33.0.0",
+    "papaparse": "^5.7.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.29",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
+    "tar": "^8.1.9",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }
