@@ -17,6 +17,7 @@ const swaps = {
   "server-only": demo("shims/empty.ts"),
   "@/lib/files": demo("shims/files.ts"),
   "@/components/section-logo": demo("shims/section-logo.tsx"),
+  "@/lib/competition/use-live": demo("shims/use-live.ts"),
 };
 
 const swapPlugin = {
@@ -112,7 +113,7 @@ writeFileSync(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منصة تحدي (نسخة عرض)</title>
-<meta name="claude:search" content="نسخة عرض تفاعلية من منصة تحدي للمسابقات المدرسية، تعمل ببيانات تجريبية داخل المتصفح. فيها لوحة المدرسة والصفوف والشعب مع دروعها الملونة والمعلمين. تصميم داكن كحلي وذهبي بالعربية، يشبه لوحات إدارة المدارس وبرامج المسابقات التلفزيونية.">
+<meta name="claude:search" content="نسخة عرض تفاعلية من منصة تحدي للمسابقات المدرسية، تعمل ببيانات تجريبية داخل المتصفح. فيها لوحة المدرسة والصفوف والشعب مع دروعها الملونة والمعلمين، وبنك الأسئلة، وإنشاء مسابقة بين شعبتين وتشغيلها من شاشة المقدم مع شاشة عرض للبروجكتر. تصميم داكن كحلي وذهبي بالعربية، يشبه لوحات إدارة المدارس وبرامج المسابقات التلفزيونية.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="min-h-full antialiased">

@@ -5,10 +5,18 @@ import { navigate } from "./router";
 import "./phases";
 
 // pages with query strings that change what renders
-const extra = ["/dashboard/questions?type=general&category=poets", "/dashboard/questions?page=3", "/dashboard/questions?q=نيوتن", "/dashboard/questions/edit?id=q1"];
+const extra = [
+  "/dashboard/competitions/view?id=c-draft",
+  "/dashboard/competitions/view?id=c-done",
+  "/host/c-draft",
+  "/host/c-done",
+  "/display/c-draft",
+  "/display/c-done",
+  "/host/nope",
+ "/dashboard/questions?type=general&category=poets", "/dashboard/questions?page=3", "/dashboard/questions?q=نيوتن", "/dashboard/questions/edit?id=q1"];
 
 let failed = 0;
-for (const path of [...routes.map((r) => r.path), ...extra]) {
+for (const path of [...routes.map((r) => r.path).filter((p) => !p.includes(":")), ...extra]) {
   const r = { path };
   navigate(r.path);
   try {

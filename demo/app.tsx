@@ -104,7 +104,17 @@ export function App() {
   const path = useRoute();
   const state = useDemo();
   const [pathname, search = ""] = path.split("?");
-  const route = routes.find((r) => r.path === pathname) ?? routes[0];
+  const query = new URLSearchParams(search);
+  const route =
+    routes.find((r) => r.path === pathname) ??
+    routes.find((r) => {
+      // "/host/:id" style routes put the id in the query
+      const [base, param] = r.path.split("/:");
+      if (!param || !pathname.startsWith(base + "/")) return false;
+      query.set(param, pathname.slice(base.length + 1));
+      return true;
+    }) ??
+    routes[0];
   const needsLogin = (route.kind === "dashboard" || route.kind === "full") && !state.loggedIn;
 
   useEffect(() => {
@@ -115,7 +125,18 @@ export function App() {
   }, [route.title]);
   if (needsLogin) return null;
 
-  const content = route.render(state, new URLSearchParams(search));
+  const content = route.render(state, query);
+  if (pathname.startsWith("/display/")) {
+    // the projector screen: nothing else on it, only a way back
+    return (
+      <>
+        {content}
+        <button type="button" onClick={() => history.back()} className="fixed left-3 top-3 z-50 rounded-full bg-black/50 px-3 py-1 text-xs text-white/60 hover:text-white">
+          رجوع
+        </button>
+      </>
+    );
+  }
   return (
     <div className="pb-14">
       {route.kind === "auth" ? (

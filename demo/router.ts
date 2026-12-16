@@ -21,8 +21,17 @@ export function navigate(path: string, opts: { replace?: boolean } = {}) {
   listeners.forEach((l) => l());
 }
 
+/** Known paths; "/host/:id" style patterns match "#host-<id>". */
 export function startRouter(known: string[]) {
-  const fromHash = () => known.find((p) => hashFor(p) === location.hash);
+  const fromHash = () => {
+    const exact = known.find((p) => !p.includes(":") && hashFor(p) === location.hash);
+    if (exact) return exact;
+    for (const p of known.filter((k) => k.includes(":"))) {
+      const prefix = hashFor(p.split("/:")[0]) + "-";
+      if (location.hash.startsWith(prefix) && location.hash.length > prefix.length) return `${p.split("/:")[0]}/${location.hash.slice(prefix.length)}`;
+    }
+    return undefined;
+  };
   current = fromHash() ?? "/dashboard";
   addEventListener("popstate", (e) => {
     current = (e.state as { path?: string } | null)?.path ?? fromHash() ?? "/dashboard";
