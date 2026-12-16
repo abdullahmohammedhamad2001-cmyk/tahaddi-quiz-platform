@@ -18,7 +18,7 @@ export function navItems(school: School | null, isSchoolAdmin: boolean, isSuperA
       );
     }
   }
-  if (school) items.push({ href: "/dashboard/competitions", label: "المسابقات", icon: "🏆" });
+  if (school) items.push({ href: "/dashboard/competitions", label: "المسابقات", icon: "🏆" }, { href: "/dashboard/leaderboard", label: "ترتيب الشعب", icon: "📊" });
   if (school || isSuperAdmin) items.push({ href: "/dashboard/questions", label: "بنك الأسئلة", icon: "❓" });
   if (isSuperAdmin) items.push({ href: "/admin", label: "إدارة المنصة", icon: "👑" });
   return items;
@@ -38,7 +38,7 @@ export function DashboardShell({
   const items = navItems(school, isSchoolAdmin, user.isSuperAdmin);
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 overflow-y-auto border-l border-white/10 bg-navy-2/80 p-5 md:flex">
+      <aside className="sticky top-0 hidden print:!hidden h-screen w-64 shrink-0 flex-col gap-6 overflow-y-auto border-l border-white/10 bg-navy-2/80 p-5 md:flex">
         <div className="flex items-center gap-3">
           <Image src="/assets/img/logo.png" alt="تحدي" width={48} height={48} className="rounded-xl" />
           <div>
@@ -70,7 +70,7 @@ export function DashboardShell({
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-white/10 bg-navy-2/80 p-4 md:hidden">
+        <header className="print:hidden flex items-center justify-between border-b border-white/10 bg-navy-2/80 p-4 md:hidden">
           <p className="font-display text-2xl gold-text">تحدي</p>
           <form action={logout}><button className="btn btn-ghost text-sm">خروج</button></form>
         </header>

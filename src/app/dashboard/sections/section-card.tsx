@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { deleteSection, regenerateSectionLogo, replaceSectionLogo, updateSection } from "@/app/actions/sections";
+import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import type { ActionState } from "@/lib/types";
@@ -30,6 +31,10 @@ export function SectionCard({
           {gradeName} · {section.hasLogo ? (section.logoSource === "manual" ? "شعار مرفوع يدوياً" : "شعار مولّد") : "بدون شعار محفوظ بعد"}
         </p>
       </div>
+
+      <Link href={`/dashboard/sections/history?id=${section.id}`} className="text-center text-sm text-gold hover:underline">
+        سجل المسابقات والنتائج
+      </Link>
 
       {canEdit && (
         <>

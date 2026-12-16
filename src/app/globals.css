@@ -119,3 +119,10 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* printed reports: white paper, black text */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body::before, body::after { display: none !important; }
+}

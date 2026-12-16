@@ -39,6 +39,15 @@ export const schoolSchema = z.object({
   colorSecondary: hexColor,
 });
 
+export const demoRequestSchema = z.object({
+  name: z.string().trim().min(2, { error: "اكتب اسمك" }).max(120, { error: "الاسم طويل جداً" }),
+  schoolName: z.string().trim().min(3, { error: "اكتب اسم المدرسة" }).max(160, { error: "اسم المدرسة طويل جداً" }),
+  phone: z.string().trim().regex(/^[0-9+\s-]{7,20}$/, { error: "اكتب رقم هاتف صحيحاً" }),
+  email: z.union([z.literal(""), z.email({ error: "البريد الإلكتروني غير صحيح" })]).optional(),
+  governorate: z.union([z.literal(""), z.enum(GOVERNORATES)]).optional(),
+  message: z.string().trim().max(1000, { error: "الرسالة طويلة جداً (1000 حرف كحد أقصى)" }).optional(),
+});
+
 export const gradeSchema = z.object({
   level: z.coerce.number({ error: "اختر الصف" }).int().min(1, { error: "اختر الصف" }).max(6),
   stream: z.enum(["scientific", "literary", "general"], { error: "اختر الفرع" }),

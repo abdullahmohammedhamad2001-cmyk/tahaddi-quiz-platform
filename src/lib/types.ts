@@ -165,3 +165,13 @@ export type SectionStat = Models.Row & {
   losses: number;
   played: number;
 };
+
+export type DemoRequest = Models.Row & {
+  name: string;
+  schoolName: string;
+  phone: string;
+  email: string | null;
+  governorate: string | null;
+  message: string | null;
+  status: string;
+};

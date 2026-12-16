@@ -15,6 +15,9 @@ import { fileUrl } from "@/lib/files";
 import { navigate, useRoute } from "./router";
 import { resetDemo, useDemo, type DemoState } from "./store";
 import { demoQuestions, demoSubjects } from "./phase2-data";
+import { demoStats } from "./phase3-data";
+import { standings } from "@/lib/stats";
+import type { DemoRequest } from "@/lib/types";
 
 type Route = {
   path: string;
@@ -78,6 +81,8 @@ export const routes: Route[] = [
           schools={schools}
           counts={{ schools: schools.length, grades: s.grades.length + 9, sections: s.sections.length + 24, questions: demoQuestions(s).length }}
           subjects={demoSubjects(s)}
+          platform={standings(demoStats(s), s.sections, s.grades).map((r) => ({ ...r, schoolName: s.school?.name ?? "" }))}
+          requests={(s.demoRequests as DemoRequest[] | undefined) ?? []}
         />
       );
     },

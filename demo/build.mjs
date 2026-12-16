@@ -94,8 +94,8 @@ execFileSync(path.join(root, "node_modules/.bin/tailwindcss"), ["-i", demo("demo
 
 cpSync(path.join(root, "src/fonts"), path.join(out, "fonts"), { recursive: true });
 mkdirSync(path.join(out, "assets/img"), { recursive: true });
-for (const f of ["logo.png", "display-bg.jpg", "stage-bg.jpg", "trophy.webp", "shield-template.png"]) {
-  cpSync(path.join(root, "public/assets/img", f), path.join(out, "assets/img", f));
+for (const f of ["logo.png", "display-bg.jpg", "stage-bg.jpg", "trophy.webp", "shield-template.png", "hero.jpg", "video-poster.jpg", "features"]) {
+  cpSync(path.join(root, "public/assets/img", f), path.join(out, "assets/img", f), { recursive: true });
 }
 for (const extra of ["assets/audio"]) {
   try {

@@ -214,7 +214,24 @@ export const tables: TableDef[] = [
       { key: "uniq_section", type: "unique", columns: ["sectionId"] },
       { key: "idx_school_points", type: "key", columns: ["schoolId", "totalPoints"], orders: ["asc", "desc"] },
       { key: "idx_grade", type: "key", columns: ["gradeId"] },
+      { key: "idx_points", type: "key", columns: ["totalPoints"], orders: ["desc"] },
     ],
+  },
+  {
+    // Landing page "request a demo" form. Written only by the server.
+    id: TABLES.demoRequests,
+    name: "طلبات العرض التجريبي",
+    permissions: [],
+    columns: [
+      { key: "name", type: "varchar", size: 120, required: true },
+      { key: "schoolName", type: "varchar", size: 160, required: true },
+      { key: "phone", type: "varchar", size: 32, required: true },
+      { key: "email", type: "varchar", size: 160 },
+      { key: "governorate", type: "varchar", size: 60 },
+      { key: "message", type: "text" },
+      { key: "status", type: "varchar", size: 16, default: "new" },
+    ],
+    indexes: [],
   },
 ];
 

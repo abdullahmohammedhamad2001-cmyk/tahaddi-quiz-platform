@@ -11,6 +11,7 @@ export const TABLES = {
   competitionQuestions: "competition_questions",
   competitionEvents: "competition_events",
   sectionStats: "section_stats",
+  demoRequests: "demo_requests",
 } as const;
 
 export const BUCKETS = {

@@ -13,6 +13,10 @@ const extra = [
   "/display/c-draft",
   "/display/c-done",
   "/host/nope",
+  "/dashboard/competitions/report?id=c-done",
+  "/dashboard/competitions/report?id=c-draft",
+  "/dashboard/leaderboard?sort=rate",
+  "/dashboard/sections/history?id=s23",
  "/dashboard/questions?type=general&category=poets", "/dashboard/questions?page=3", "/dashboard/questions?q=نيوتن", "/dashboard/questions/edit?id=q1"];
 
 let failed = 0;

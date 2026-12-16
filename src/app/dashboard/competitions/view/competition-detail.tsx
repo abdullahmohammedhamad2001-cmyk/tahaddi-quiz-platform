@@ -109,6 +109,11 @@ export function CompetitionDetail({ competition: c, info, settings, questions }:
           </>
         )}
         {c.status === "finished" && (
+          <Link href={`/dashboard/competitions/report?id=${c.$id}`} className="btn btn-ghost text-sm">
+            📄 التقرير (PDF)
+          </Link>
+        )}
+        {c.status === "finished" && (
           <button type="button" className="btn btn-gold text-sm" disabled={pending} onClick={() => run(() => rematchCompetition(c.$id), (id) => router.push(`/dashboard/competitions/view?id=${id}`))}>
             {pending && <Spinner />} 🔁 مباراة إعادة بأسئلة جديدة
           </button>

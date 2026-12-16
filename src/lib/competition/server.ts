@@ -177,3 +177,25 @@ export async function loadStageInfo(c: Competition, school: School): Promise<imp
 
 /** Server clock in ms, passed to the browser so its countdown matches. */
 export const serverClock = () => Date.now();
+
+/** Everything that was scored in one competition, oldest first. */
+export async function loadCompetitionEvents(competitionId: string) {
+  const { db } = createAdminClient();
+  const { rows } = await db.listRows<import("../types").CompetitionEvent>({
+    databaseId: DATABASE_ID,
+    tableId: TABLES.competitionEvents,
+    queries: [Query.equal("competitionId", competitionId), Query.orderAsc("$createdAt"), Query.limit(500)],
+  });
+  return rows;
+}
+
+/** Totals of every section of a school. */
+export async function listSectionStats(schoolId: string) {
+  const { db } = createAdminClient();
+  const { rows } = await db.listRows<import("../types").SectionStat>({
+    databaseId: DATABASE_ID,
+    tableId: TABLES.sectionStats,
+    queries: [Query.equal("schoolId", schoolId), Query.limit(1000)],
+  });
+  return rows;
+}

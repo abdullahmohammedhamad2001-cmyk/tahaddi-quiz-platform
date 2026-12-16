@@ -47,8 +47,10 @@ export const SFX: Record<SfxCue, { file: string; layer: Layer }> = {
 };
 
 /**
- * Music tracks. opening-theme and victory are optional: until those files are
- * added, the opening uses the background loop and the victory a short fanfare.
+ * Music tracks. All three are cut from the platform's quiz theme: the opening
+ * is its first 15 s, the victory its last 14 s (starting 1.7 s in, when the
+ * winner is revealed). If a file goes missing, the opening falls back to the
+ * background loop and the victory to a short tone.
  */
 export const MUSIC: Record<MusicCue, { file: string; loop: boolean; layer: Layer; fallback?: MusicCue }> = {
   "bg-loop": { file: "/assets/audio/music/bg-loop.mp3", loop: true, layer: "music" },
