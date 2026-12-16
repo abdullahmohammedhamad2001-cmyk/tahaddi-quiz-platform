@@ -9,6 +9,7 @@ import { COMPETITION_STATUS_LABELS, LIFELINE_LABELS, OPTION_LETTERS } from "@/li
 import { parseLive, remainingMs, type Command, type FullQuestion } from "@/lib/competition/engine";
 import { liveVersion, type LiveRow } from "@/lib/competition/live";
 import { openDisplay, useLiveCompetition, useTicker } from "@/lib/competition/use-live";
+import { useRemoteMute } from "@/lib/audio/use-show-audio";
 import { useRouter } from "next/navigation";
 import type { CompetitionSettings, LifelineKind, Team } from "@/lib/types";
 
@@ -153,6 +154,7 @@ export function HostView({
                 : "انتهت";
 
   const open = () => setPopupBlocked(!openDisplay(row.$id));
+  const sound = useRemoteMute(row.$id);
 
   return (
     <main dir="rtl" className="min-h-screen p-4 lg:p-6">
@@ -171,6 +173,16 @@ export function HostView({
         <button type="button" className="btn btn-gold" onClick={open}>
           📺 افتح شاشة العرض
         </button>
+        {sound.seen && (
+          <button
+            type="button"
+            className="btn btn-ghost text-sm"
+            title={sound.unlocked ? "صوت شاشة العرض" : "اضغط تشغيل العرض مع الصوت في نافذة العرض"}
+            onClick={() => sound.setMuted(!sound.muted)}
+          >
+            {sound.muted ? "🔇 الصوت مكتوم" : sound.unlocked ? "🔊 الصوت يعمل" : "🔈 الصوت لم يبدأ"}
+          </button>
+        )}
         {row.status !== "finished" && row.status !== "draft" && (
           <button type="button" className="btn btn-danger text-sm" onClick={() => setConfirmFinish(true)}>
             إنهاء المسابقة
@@ -316,7 +328,7 @@ export function HostView({
           <div>
             <p className="mb-2 text-sm text-white/60">ما يظهر على البروجكتر</p>
             <div className="overflow-hidden rounded-xl border border-white/15">
-              <Stage info={info} row={row} serverNow={serverNow} />
+              <Stage info={info} row={row} serverNow={serverNow} quiet />
             </div>
           </div>
           <details className="glass p-4 text-sm" open>

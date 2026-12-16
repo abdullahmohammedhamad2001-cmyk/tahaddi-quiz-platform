@@ -17,6 +17,9 @@
   },
   "dependencies": {
     "appwrite": "^30.1.0",
+    "canvas-confetti": "^1.9.4",
+    "howler": "^2.2.4",
+    "motion": "^15.0.3",
     "next": "16.5.2",
     "node-appwrite": "^33.0.0",
     "papaparse": "^5.7.2",
@@ -30,6 +33,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/howler": "^2.2.13",
     "@types/node": "^20",
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19",
