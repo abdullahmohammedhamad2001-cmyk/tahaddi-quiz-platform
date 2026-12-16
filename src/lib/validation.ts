@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GOVERNORATES, LOGO_TYPES, MAX_LOGO_BYTES, SECTION_LETTERS } from "./constants";
+import { parseIdentifier, type Identifier } from "./identity";
 
 const hexColor = z
   .string()
@@ -13,14 +14,28 @@ const optionalText = (max: number, msg: string) =>
     .optional()
     .transform((v) => (v ? v : null));
 
+/** Email or phone number, parsed into an Identifier. */
+const identifier = z
+  .string({ error: "اكتب البريد الإلكتروني أو رقم الهاتف" })
+  .trim()
+  .min(1, { error: "اكتب البريد الإلكتروني أو رقم الهاتف" })
+  .transform((v, ctx): Identifier => {
+    const id = parseIdentifier(v);
+    if (!id) {
+      ctx.addIssue({ code: "custom", message: "اكتب بريداً صحيحاً أو رقم هاتف مثل 07701234567" });
+      return z.NEVER;
+    }
+    return id;
+  });
+
 export const loginSchema = z.object({
-  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  identifier,
   password: z.string().min(1, { error: "اكتب كلمة المرور" }),
 });
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, { error: "اكتب اسمك (حرفان على الأقل)" }).max(128),
-  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  identifier,
   password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
 });
 
@@ -69,7 +84,7 @@ export const sectionUpdateSchema = z.object({
 
 export const teacherSchema = z.object({
   name: z.string().trim().min(2, { error: "اكتب اسم المعلم" }).max(128),
-  email: z.email({ error: "اكتب بريداً إلكترونياً صحيحاً" }),
+  identifier,
   password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
   role: z.enum(["teacher", "admin"], { error: "اختر الصلاحية" }),
 });

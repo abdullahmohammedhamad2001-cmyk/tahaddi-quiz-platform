@@ -2,6 +2,7 @@ import Image from "next/image";
 import { logout } from "@/app/actions/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { fileUrl } from "@/lib/files";
+import { displayContact } from "@/lib/identity";
 import type { CurrentUser, School } from "@/lib/types";
 
 export function navItems(school: School | null, isSchoolAdmin: boolean, isSuperAdmin: boolean): NavItem[] {
@@ -62,8 +63,8 @@ export function DashboardShell({
         )}
         <SidebarNav items={items} />
         <div className="mt-auto border-t border-white/10 pt-4">
-          <p className="truncate text-sm font-semibold">{user.name || user.email}</p>
-          <p className="truncate text-xs text-white/50" dir="ltr">{user.email}</p>
+          <p className="truncate text-sm font-semibold">{user.name || displayContact(user.email)}</p>
+          <p className="truncate text-xs text-white/50" dir="ltr">{displayContact(user.email)}</p>
           <form action={logout} className="mt-3">
             <button className="btn btn-ghost w-full text-sm">تسجيل الخروج</button>
           </form>

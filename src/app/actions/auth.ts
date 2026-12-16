@@ -2,9 +2,10 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ID } from "node-appwrite";
+import { ID, Query } from "node-appwrite";
 import { createAdminClient, createSessionClient, SESSION_COOKIE } from "@/lib/appwrite/server";
 import { arabicError } from "@/lib/errors";
+import { phoneEmail, type Identifier } from "@/lib/identity";
 import { fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
@@ -20,11 +21,19 @@ async function startSession(email: string, password: string) {
   });
 }
 
+/** The email Appwrite signs this identifier in with. */
+async function signInEmail(id: Identifier): Promise<string> {
+  if (id.kind === "email") return id.email;
+  const { users } = await createAdminClient();
+  const { users: found } = await users.list({ queries: [Query.equal("phone", id.phone), Query.limit(1)] });
+  return found[0]?.email || phoneEmail(id.phone);
+}
+
 export async function login(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   try {
-    await startSession(parsed.data.email, parsed.data.password);
+    await startSession(await signInEmail(parsed.data.identifier), parsed.data.password);
   } catch (e) {
     return { error: arabicError(e) };
   }
@@ -34,10 +43,19 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
 export async function register(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  const { name, email, password } = parsed.data;
+  const { name, identifier, password } = parsed.data;
   try {
-    const { account } = await createAdminClient();
-    await account.create({ userId: ID.unique(), email, password, name });
+    let email: string;
+    if (identifier.kind === "email") {
+      email = identifier.email;
+      const { account } = await createAdminClient();
+      await account.create({ userId: ID.unique(), email, password, name });
+    } else {
+      // Phone accounts get a stand-in email so they can sign in with a password.
+      email = phoneEmail(identifier.phone);
+      const { users } = await createAdminClient();
+      await users.create({ userId: ID.unique(), email, phone: identifier.phone, password, name });
+    }
     await startSession(email, password);
   } catch (e) {
     return { error: arabicError(e) };

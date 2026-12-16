@@ -5,6 +5,7 @@ import { ID, Query } from "node-appwrite";
 import { createAdminClient } from "@/lib/appwrite/server";
 import { getSchoolContext } from "@/lib/auth";
 import { arabicError } from "@/lib/errors";
+import { phoneEmail } from "@/lib/identity";
 import { fieldErrors, teacherSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
@@ -18,14 +19,19 @@ export async function addTeacher(_: ActionState, formData: FormData): Promise<Ac
 
   const parsed = teacherSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  const { name, email, password, role } = parsed.data;
+  const { name, identifier, password, role } = parsed.data;
+  const label = identifier.kind === "email" ? identifier.email : identifier.phone;
 
   const { users, teams } = await createAdminClient();
   try {
-    const { users: found } = await users.list({ queries: [Query.equal("email", email), Query.limit(1)] });
+    const query = identifier.kind === "email" ? Query.equal("email", identifier.email) : Query.equal("phone", identifier.phone);
+    const { users: found } = await users.list({ queries: [query, Query.limit(1)] });
     let userId = found[0]?.$id;
     if (!userId) {
-      const u = await users.create({ userId: ID.unique(), email, password, name });
+      const u =
+        identifier.kind === "email"
+          ? await users.create({ userId: ID.unique(), email: identifier.email, password, name })
+          : await users.create({ userId: ID.unique(), email: phoneEmail(identifier.phone), phone: identifier.phone, password, name });
       userId = u.$id;
     }
     await teams.createMembership({ teamId: ctx.school.teamId, roles: [role], userId });
@@ -35,14 +41,14 @@ export async function addTeacher(_: ActionState, formData: FormData): Promise<Ac
   revalidatePath("/dashboard/teachers");
   return {
     ok: true,
-    message: found(email, role),
+    message: found(label, role),
   };
 }
 
-function found(email: string, role: string) {
+function found(who: string, role: string) {
   return role === "admin"
-    ? `تمت إضافة ${email} كمدير مدرسة`
-    : `تمت إضافة ${email}. إذا كان الحساب جديداً فكلمة المرور هي التي كتبتها.`;
+    ? `تمت إضافة ${who} كمدير مدرسة`
+    : `تمت إضافة ${who}. إذا كان الحساب جديداً فكلمة المرور هي التي كتبتها.`;
 }
 
 export async function removeMember(membershipId: string): Promise<ActionState> {

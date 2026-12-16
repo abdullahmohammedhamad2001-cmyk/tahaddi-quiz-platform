@@ -12,8 +12,8 @@ export function TeacherForm() {
       <Field label="اسم المعلم" name="name" errors={state.fieldErrors}>
         <input id="name" name="name" className="input" required />
       </Field>
-      <Field label="البريد الإلكتروني" name="email" errors={state.fieldErrors}>
-        <input id="email" name="email" type="email" dir="ltr" className="input text-left" required />
+      <Field label="البريد أو رقم الهاتف" name="identifier" errors={state.fieldErrors}>
+        <input id="identifier" name="identifier" type="text" dir="ltr" autoCapitalize="none" spellCheck={false} placeholder="07701234567" className="input text-left" required />
       </Field>
       <Field label="كلمة مرور أولية" name="password" errors={state.fieldErrors}>
         <input id="password" name="password" type="text" dir="ltr" minLength={8} autoComplete="off" className="input text-left" required />

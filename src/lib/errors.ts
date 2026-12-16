@@ -8,10 +8,11 @@ export function arabicError(e: unknown, fallback = "صار خطأ غير متو�
   if (e instanceof AppwriteException) {
     switch (e.type) {
       case "user_invalid_credentials":
-        return "البريد أو كلمة المرور غير صحيحة";
+        return "البريد أو رقم الهاتف أو كلمة المرور غير صحيحة";
       case "user_already_exists":
       case "user_email_already_exists":
-        return "هذا البريد مسجّل من قبل";
+      case "user_phone_already_exists":
+        return "هذا البريد أو رقم الهاتف مسجّل من قبل";
       case "user_blocked":
         return "هذا الحساب موقوف";
       case "general_rate_limit_exceeded":

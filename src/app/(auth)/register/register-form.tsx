@@ -15,8 +15,8 @@ export function RegisterForm() {
       <Field label="الاسم الكامل" name="name" errors={state.fieldErrors}>
         <input id="name" name="name" autoComplete="name" className="input" required />
       </Field>
-      <Field label="البريد الإلكتروني" name="email" errors={state.fieldErrors}>
-        <input id="email" name="email" type="email" dir="ltr" autoComplete="email" className="input text-left" required />
+      <Field label="البريد الإلكتروني أو رقم الهاتف" name="identifier" errors={state.fieldErrors} hint="مثل name@gmail.com أو 07701234567">
+        <input id="identifier" name="identifier" type="text" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} className="input text-left" required />
       </Field>
       <Field label="كلمة المرور" name="password" errors={state.fieldErrors} hint="8 أحرف على الأقل">
         <input id="password" name="password" type="password" dir="ltr" autoComplete="new-password" minLength={8} className="input text-left" required />
