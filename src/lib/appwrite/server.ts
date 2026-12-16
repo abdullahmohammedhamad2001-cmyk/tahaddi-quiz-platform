@@ -1,19 +1,43 @@
 import "server-only";
 import { Account, Client, Functions, Storage, TablesDB, Teams, Users } from "node-appwrite";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const SESSION_COOKIE = "tahaddi_session";
 
 export function appwriteEnv() {
-  const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT;
-  const project = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || process.env.APPWRITE_PROJECT_ID;
+  const endpoint =
+    process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT || process.env.APPWRITE_SITE_API_ENDPOINT;
+  const project =
+    process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || process.env.APPWRITE_PROJECT_ID || process.env.APPWRITE_SITE_PROJECT_ID;
   const key = process.env.APPWRITE_API_KEY;
   return { endpoint, project, key };
 }
 
+/** True when running on Appwrite Sites, which sends a short-lived key with every request. */
+function onAppwriteSites() {
+  return Boolean(process.env.APPWRITE_SITE_ID);
+}
+
 export function isAppwriteConfigured() {
   const { endpoint, project, key } = appwriteEnv();
-  return Boolean(endpoint && project && key);
+  return Boolean(endpoint && project && (key || onAppwriteSites()));
+}
+
+/**
+ * The server key for this request. On Appwrite Sites every request carries an
+ * ephemeral key in the x-appwrite-key header (limited to the site's scopes), so
+ * no long-lived key is stored. Locally, APPWRITE_API_KEY from .env.local is used.
+ */
+async function serverKey() {
+  if (onAppwriteSites()) {
+    try {
+      const fromHeader = (await headers()).get("x-appwrite-key");
+      if (fromHeader) return fromHeader;
+    } catch {
+      // outside a request (e.g. at build time): fall through
+    }
+  }
+  return appwriteEnv().key || process.env.APPWRITE_SITE_API_KEY;
 }
 
 function baseClient() {
@@ -25,8 +49,8 @@ function baseClient() {
 }
 
 /** Server-only client with the API key. Bypasses permissions: authorize before using it. */
-export function createAdminClient() {
-  const { key } = appwriteEnv();
+export async function createAdminClient() {
+  const key = await serverKey();
   if (!key) throw new Error("APPWRITE_NOT_CONFIGURED");
   const client = baseClient().setKey(key);
   return {

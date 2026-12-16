@@ -41,7 +41,7 @@ export async function listCompetitions(schoolId: string) {
 export async function getOwnCompetition(id: unknown, schoolId: string) {
   if (!validId(id)) return null;
   try {
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     const c = await db.getRow<Competition>({ databaseId: DATABASE_ID, tableId: TABLES.competitions, rowId: id });
     return c.schoolId === schoolId ? c : null;
   } catch {
@@ -51,7 +51,7 @@ export async function getOwnCompetition(id: unknown, schoolId: string) {
 
 /** The competition's questions in play order, with the correct answers (host only). */
 export async function loadCompetitionQuestions(competitionId: string): Promise<FullQuestion[]> {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const { rows: links } = await db.listRows<CompetitionQuestion>({
     databaseId: DATABASE_ID,
     tableId: TABLES.competitionQuestions,
@@ -137,7 +137,7 @@ export async function listQuestionMeta(schoolId: string, max = 5000): Promise<Qu
 
 /** Questions either section has already been asked, so new ones come first. */
 export async function seenQuestionIds(sectionIds: string[]) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const seen = new Set<string>();
   let cursor: string | undefined;
   for (let page = 0; page < 20; page++) {
@@ -155,7 +155,7 @@ export async function seenQuestionIds(sectionIds: string[]) {
 
 /** Names, colors and shields for the stage. */
 export async function loadStageInfo(c: Competition, school: School): Promise<import("@/components/competition/stage").StageInfo | null> {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   try {
     const [teamA, teamB, grade] = await Promise.all([
       db.getRow<Section>({ databaseId: DATABASE_ID, tableId: TABLES.sections, rowId: c.teamASectionId }),
@@ -180,7 +180,7 @@ export const serverClock = () => Date.now();
 
 /** Everything that was scored in one competition, oldest first. */
 export async function loadCompetitionEvents(competitionId: string) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const { rows } = await db.listRows<import("../types").CompetitionEvent>({
     databaseId: DATABASE_ID,
     tableId: TABLES.competitionEvents,
@@ -191,7 +191,7 @@ export async function loadCompetitionEvents(competitionId: string) {
 
 /** Totals of every section of a school. */
 export async function listSectionStats(schoolId: string) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const { rows } = await db.listRows<import("../types").SectionStat>({
     databaseId: DATABASE_ID,
     tableId: TABLES.sectionStats,

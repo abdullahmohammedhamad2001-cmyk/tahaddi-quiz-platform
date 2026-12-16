@@ -242,11 +242,25 @@ export type BucketDef = {
   allowedFileExtensions: string[];
 };
 
-export const buckets: BucketDef[] = [
+const separateBuckets: BucketDef[] = [
   { id: BUCKETS.schoolLogos, name: "شعارات المدارس", maximumFileSize: 5 * 1024 * 1024, allowedFileExtensions: ["png", "jpg", "jpeg", "webp"] },
   { id: BUCKETS.sectionLogos, name: "شعارات الشعب", maximumFileSize: 5 * 1024 * 1024, allowedFileExtensions: ["png", "jpg", "jpeg", "webp"] },
   { id: BUCKETS.questionMedia, name: "وسائط الأسئلة", maximumFileSize: 20 * 1024 * 1024, allowedFileExtensions: ["png", "jpg", "jpeg", "webp", "mp3", "mp4"] },
 ];
+
+const SHARED_BUCKET = process.env.APPWRITE_BUCKET_ID || process.env.NEXT_PUBLIC_APPWRITE_BUCKET_ID;
+
+/** One bucket holding every kind of file (for the Free plan's one-bucket limit), or three separate ones. */
+export const buckets: BucketDef[] = SHARED_BUCKET
+  ? [
+      {
+        id: SHARED_BUCKET,
+        name: "ملفات المنصة",
+        maximumFileSize: Math.max(...separateBuckets.map((b) => b.maximumFileSize)),
+        allowedFileExtensions: [...new Set(separateBuckets.flatMap((b) => b.allowedFileExtensions))],
+      },
+    ]
+  : separateBuckets;
 
 export const functions = [
   {

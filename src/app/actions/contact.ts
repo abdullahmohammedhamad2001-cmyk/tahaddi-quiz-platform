@@ -15,7 +15,7 @@ export async function requestDemo(_: ActionState, formData: FormData): Promise<A
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
   try {
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     await db.createRow({
       databaseId: DATABASE_ID,
       tableId: TABLES.demoRequests,

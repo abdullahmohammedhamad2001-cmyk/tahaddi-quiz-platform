@@ -9,7 +9,7 @@ import { fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
 async function startSession(email: string, password: string) {
-  const { account } = createAdminClient();
+  const { account } = await createAdminClient();
   const session = await account.createEmailPasswordSession({ email, password });
   (await cookies()).set(SESSION_COOKIE, session.secret, {
     path: "/",
@@ -36,7 +36,7 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const { name, email, password } = parsed.data;
   try {
-    const { account } = createAdminClient();
+    const { account } = await createAdminClient();
     await account.create({ userId: ID.unique(), email, password, name });
     await startSession(email, password);
   } catch (e) {

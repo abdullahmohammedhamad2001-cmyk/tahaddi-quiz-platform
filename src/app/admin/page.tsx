@@ -15,7 +15,7 @@ export default async function AdminPage() {
   if (!user.isSuperAdmin) redirect("/dashboard");
 
   // Platform owner only: read across all schools with the server key.
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const [{ rows: schools, total }, grades, sections, questions, { rows: subjects }] = await Promise.all([
     db.listRows<School>({ databaseId: DATABASE_ID, tableId: TABLES.schools, queries: [Query.orderDesc("$createdAt"), Query.limit(200)] }),
     db.listRows({ databaseId: DATABASE_ID, tableId: TABLES.grades, queries: [Query.limit(1)] }),

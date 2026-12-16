@@ -13,7 +13,7 @@ import { fieldErrors, readImageFile, schoolSchema } from "@/lib/validation";
 import type { ActionState, School } from "@/lib/types";
 
 async function uploadLogo(file: File, teamId: string) {
-  const { storage } = createAdminClient();
+  const { storage } = await createAdminClient();
   const buf = Buffer.from(await file.arrayBuffer());
   const created = await storage.createFile({
     bucketId: BUCKETS.schoolLogos,
@@ -34,7 +34,7 @@ export async function createSchool(_: ActionState, formData: FormData): Promise<
   const logo = readImageFile(formData.get("logo"));
   if (logo.error) return { fieldErrors: { logo: [logo.error] } };
 
-  const { teams, db } = createAdminClient();
+  const { teams, db } = await createAdminClient();
   let teamId: string | null = null;
   try {
     const team = await teams.create({ teamId: ID.unique(), name: parsed.data.name });
@@ -69,7 +69,7 @@ export async function updateSchool(_: ActionState, formData: FormData): Promise<
   const logo = readImageFile(formData.get("logo"));
   if (logo.error) return { fieldErrors: { logo: [logo.error] } };
 
-  const { db, storage, teams } = createAdminClient();
+  const { db, storage, teams } = await createAdminClient();
   try {
     let logoFileId = school.logoFileId;
     if (logo.file) {

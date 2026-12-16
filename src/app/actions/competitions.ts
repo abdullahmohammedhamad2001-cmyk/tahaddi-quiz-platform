@@ -24,7 +24,7 @@ async function addQuestions(ctx: TeacherContext, competitionId: string, grade: G
       ? "لا توجد أسئلة تطابق هذه الاختيارات. وسّع الاختيارات أو أضف أسئلة لبنك الأسئلة."
       : `المتوفر ${picked.available} سؤالاً فقط لهذه الاختيارات. قلّل العدد أو وسّع الاختيارات.`;
   }
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const perms = schoolScopedPermissions(ctx.school.teamId);
   const rows = picked.picks.map((p) => ({ $id: ID.unique(), $permissions: perms, competitionId, ...p }));
   for (let i = 0; i < rows.length; i += 100) {
@@ -34,7 +34,7 @@ async function addQuestions(ctx: TeacherContext, competitionId: string, grade: G
 }
 
 async function checkTeams(schoolId: string, gradeId: string, a: string, b: string) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const grade = await db.getRow<Grade>({ databaseId: DATABASE_ID, tableId: TABLES.grades, rowId: gradeId });
   if (grade.schoolId !== schoolId) return { error: "هذا الصف لا يتبع مدرستك" } as const;
   const [sa, sb] = await Promise.all(
@@ -46,7 +46,7 @@ async function checkTeams(schoolId: string, gradeId: string, a: string, b: strin
 
 async function removeQuestions(competitionId: string) {
   if (!validId(competitionId)) return;
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   await db.deleteRows({ databaseId: DATABASE_ID, tableId: TABLES.competitionQuestions, queries: [Query.equal("competitionId", competitionId)] });
 }
 
@@ -61,7 +61,7 @@ export async function createCompetition(input: CompetitionInput): Promise<Create
   }
   const v = parsed.data;
   const settings = toSettings(v);
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   let id: string | null = null;
   try {
     const check = await checkTeams(ctx.school.$id, v.gradeId, v.teamASectionId, v.teamBSectionId);
@@ -109,7 +109,7 @@ export async function reshuffleCompetition(competitionId: string): Promise<Creat
   if (!c || !settings) return { error: "المسابقة غير موجودة" };
   if (c.status !== "draft") return { error: "تغيير الأسئلة قبل بدء المسابقة فقط" };
   try {
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     const grade = await db.getRow<Grade>({ databaseId: DATABASE_ID, tableId: TABLES.grades, rowId: c.gradeId });
     await removeQuestions(c.$id);
     const problem = await addQuestions(ctx, c.$id, grade, [c.teamASectionId, c.teamBSectionId], settings);
@@ -129,7 +129,7 @@ export async function deleteCompetition(competitionId: string): Promise<CreateRe
   if (c.status !== "draft") return { error: "حذف المسابقة قبل بدئها فقط. المسابقات المنتهية تبقى في السجل." };
   try {
     await removeQuestions(c.$id);
-    await createAdminClient().db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.competitions, rowId: c.$id });
+    await (await createAdminClient()).db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.competitions, rowId: c.$id });
   } catch (e) {
     return { error: arabicError(e, "تعذر حذف المسابقة") };
   }
@@ -166,7 +166,7 @@ export async function rematchCompetition(competitionId: string): Promise<CreateR
 
 /** Adds this competition's result to both sections' totals. */
 async function updateSectionStats(c: Competition, game: Game, teamId: string) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const winner = winnerTeam(game);
   for (const team of ["A", "B"] as const) {
     const sectionId = team === "A" ? c.teamASectionId : c.teamBSectionId;
@@ -212,7 +212,7 @@ export async function hostCommand(competitionId: string, cmd: Command, v?: numbe
   const result = apply(before, stored.undo, cmd, { settings, questions, now, newId: () => ID.unique() }, v);
   if (!result.ok) return { ok: false, error: result.error, row: toLiveRow(c), serverNow: now };
 
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const g = result.game;
   const winner = result.finished ? winnerTeam(g) : null;
   try {
@@ -280,7 +280,7 @@ export async function realtimeToken(competitionId: string): Promise<RealtimeConf
   const { endpoint, project } = appwriteEnv();
   if (!endpoint || !project) return null;
   try {
-    const { jwt } = await createAdminClient().users.createJWT({ userId: ctx.user.id, duration: 3600 });
+    const { jwt } = await (await createAdminClient()).users.createJWT({ userId: ctx.user.id, duration: 3600 });
     return { endpoint, project, databaseId: DATABASE_ID, tableId: TABLES.competitions, jwt };
   } catch {
     return null;

@@ -14,10 +14,18 @@ export const TABLES = {
   demoRequests: "demo_requests",
 } as const;
 
+/**
+ * Appwrite's Free plan allows one storage bucket per project. Set
+ * APPWRITE_BUCKET_ID to keep every file (school logos, section logos, question
+ * media) in that one bucket; file ids are unique, so they never clash.
+ * Without it, each kind of file gets its own bucket.
+ */
+const SHARED_BUCKET = process.env.APPWRITE_BUCKET_ID || process.env.NEXT_PUBLIC_APPWRITE_BUCKET_ID;
+
 export const BUCKETS = {
-  schoolLogos: "school-logos",
-  sectionLogos: "section-logos",
-  questionMedia: "question-media",
+  schoolLogos: SHARED_BUCKET || "school-logos",
+  sectionLogos: SHARED_BUCKET || "section-logos",
+  questionMedia: SHARED_BUCKET || "question-media",
 } as const;
 
 export const FUNCTIONS = {
@@ -32,4 +40,4 @@ export const SCHOOL_ROLES = {
 
 export const SUPER_ADMIN_LABEL = "superadmin";
 
-export type BucketId = (typeof BUCKETS)[keyof typeof BUCKETS];
+export type BucketId = string;

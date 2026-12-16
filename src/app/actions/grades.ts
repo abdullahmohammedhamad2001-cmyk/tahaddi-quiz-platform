@@ -18,7 +18,7 @@ export async function createGrade(_: ActionState, formData: FormData): Promise<A
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
   try {
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     await db.createRow({
       databaseId: DATABASE_ID,
       tableId: TABLES.grades,
@@ -37,7 +37,7 @@ export async function deleteGrade(gradeId: string): Promise<ActionState> {
   const ctx = await getSchoolContext();
   if (!ctx.school || !ctx.isSchoolAdmin) return { error: "حذف الصفوف لمدير المدرسة فقط" };
 
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   try {
     const grade = await db.getRow<Grade>({ databaseId: DATABASE_ID, tableId: TABLES.grades, rowId: gradeId });
     if (grade.schoolId !== ctx.school.$id) return { error: "هذا الصف لا يتبع مدرستك" };

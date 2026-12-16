@@ -18,7 +18,7 @@ async function adminContext() {
 }
 
 async function getOwnSection(sectionId: string, schoolId: string) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const section = await db.getRow<Section>({ databaseId: DATABASE_ID, tableId: TABLES.sections, rowId: sectionId });
   if (section.schoolId !== schoolId) throw new Error("NOT_OWN");
   return section;
@@ -26,7 +26,7 @@ async function getOwnSection(sectionId: string, schoolId: string) {
 
 /** Runs the Appwrite Function that renders the tinted shield and stores it. */
 async function runLogoFunction(sectionId: string): Promise<string | null> {
-  const { functions } = createAdminClient();
+  const { functions } = await createAdminClient();
   const exec = await functions.createExecution({
     functionId: FUNCTIONS.generateSectionLogo,
     body: JSON.stringify({ sectionId }),
@@ -48,7 +48,7 @@ export async function createSection(_: ActionState, formData: FormData): Promise
   const parsed = sectionSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   let sectionId: string;
   try {
     const grade = await db.getRow<Grade>({ databaseId: DATABASE_ID, tableId: TABLES.grades, rowId: parsed.data.gradeId });
@@ -90,7 +90,7 @@ export async function updateSection(_: ActionState, formData: FormData): Promise
   const parsed = sectionUpdateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   try {
     const section = await getOwnSection(parsed.data.sectionId, ctx.school.$id);
     await db.updateRow({
@@ -128,7 +128,7 @@ export async function replaceSectionLogo(_: ActionState, formData: FormData): Pr
   if (logo.error) return { error: logo.error };
   if (!logo.file) return { error: "اختر صورة الشعار" };
 
-  const { db, storage } = createAdminClient();
+  const { db, storage } = await createAdminClient();
   try {
     const section = await getOwnSection(sectionId, ctx.school.$id);
     const file = await storage.createFile({
@@ -156,7 +156,7 @@ export async function replaceSectionLogo(_: ActionState, formData: FormData): Pr
 export async function deleteSection(sectionId: string): Promise<ActionState> {
   const ctx = await adminContext();
   if (!ctx) return { error: "لمدير المدرسة فقط" };
-  const { db, storage } = createAdminClient();
+  const { db, storage } = await createAdminClient();
   try {
     const section = await getOwnSection(sectionId, ctx.school.$id);
     await db.deleteRow({ databaseId: DATABASE_ID, tableId: TABLES.sections, rowId: section.$id });

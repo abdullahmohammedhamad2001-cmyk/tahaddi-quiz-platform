@@ -20,7 +20,7 @@ export async function addTeacher(_: ActionState, formData: FormData): Promise<Ac
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const { name, email, password, role } = parsed.data;
 
-  const { users, teams } = createAdminClient();
+  const { users, teams } = await createAdminClient();
   try {
     const { users: found } = await users.list({ queries: [Query.equal("email", email), Query.limit(1)] });
     let userId = found[0]?.$id;
@@ -49,7 +49,7 @@ export async function removeMember(membershipId: string): Promise<ActionState> {
   const ctx = await getSchoolContext();
   if (!ctx.school || !ctx.isSchoolAdmin) return { error: "لمدير المدرسة فقط" };
 
-  const { teams } = createAdminClient();
+  const { teams } = await createAdminClient();
   try {
     const m = await teams.getMembership({ teamId: ctx.school.teamId, membershipId });
     if (m.userId === ctx.user.id) return { error: "لا تستطيع حذف نفسك" };

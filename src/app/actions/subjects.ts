@@ -16,7 +16,7 @@ export async function createSubject(_: ActionState, formData: FormData): Promise
   if (!user?.isSuperAdmin) return { error: "تعديل قائمة المواد لصاحب المنصة فقط" };
   const parsed = subjectSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   try {
     const { total } = await db.listRows({
       databaseId: DATABASE_ID,
@@ -36,7 +36,7 @@ export async function createSubject(_: ActionState, formData: FormData): Promise
 export async function deleteSubject(subjectId: string): Promise<ActionState> {
   const user = await getCurrentUser();
   if (!user?.isSuperAdmin) return { error: "لصاحب المنصة فقط" };
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   try {
     const { total } = await db.listRows({
       databaseId: DATABASE_ID,

@@ -32,13 +32,13 @@ async function who() {
 }
 
 async function allSubjects() {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const { rows } = await db.listRows<Subject>({ databaseId: DATABASE_ID, tableId: TABLES.subjects, queries: [Query.limit(500)] });
   return rows;
 }
 
 async function uploadMedia(file: File, teamId: string | null) {
-  const { storage } = createAdminClient();
+  const { storage } = await createAdminClient();
   const stored = await storage.createFile({
     bucketId: BUCKETS.questionMedia,
     fileId: ID.unique(),
@@ -63,7 +63,7 @@ export async function createQuestion(_: ActionState, formData: FormData): Promis
   const teamId = bank === "school" ? ctx.school!.teamId : null;
   try {
     const mediaFileId = media.file ? await uploadMedia(media.file, teamId) : null;
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     await db.createRow({
       databaseId: DATABASE_ID,
       tableId: TABLES.questions,
@@ -81,7 +81,7 @@ export async function createQuestion(_: ActionState, formData: FormData): Promis
 export async function updateQuestion(_: ActionState, formData: FormData): Promise<ActionState> {
   const { ctx, who: w } = await who();
   const id = String(formData.get("questionId") || "");
-  const { db, storage } = createAdminClient();
+  const { db, storage } = await createAdminClient();
   let question: Question;
   try {
     question = await db.getRow<Question>({ databaseId: DATABASE_ID, tableId: TABLES.questions, rowId: id });
@@ -112,7 +112,7 @@ export async function updateQuestion(_: ActionState, formData: FormData): Promis
 
 export async function deleteQuestion(id: string): Promise<ActionState> {
   const { who: w } = await who();
-  const { db, storage } = createAdminClient();
+  const { db, storage } = await createAdminClient();
   try {
     const question = await db.getRow<Question>({ databaseId: DATABASE_ID, tableId: TABLES.questions, rowId: id });
     if (!canEditQuestion(question, w)) return { error: "ليست لديك صلاحية على هذا السؤال" };
@@ -139,7 +139,7 @@ const importPayload = z.object({
 
 /** Existing question texts in one bank, for skipping duplicates. */
 async function existingKeys(schoolId: string | null) {
-  const { db } = createAdminClient();
+  const { db } = await createAdminClient();
   const keys = new Set<string>();
   let cursor: string | undefined;
   for (let i = 0; i < 40; i++) {
@@ -200,7 +200,7 @@ export async function importQuestions(payload: { bank?: "school" | "global"; row
         schoolId,
       });
     }
-    const { db } = createAdminClient();
+    const { db } = await createAdminClient();
     for (let i = 0; i < toCreate.length; i += 100) {
       const chunk = toCreate.slice(i, i + 100);
       await db.createRows({ databaseId: DATABASE_ID, tableId: TABLES.questions, rows: chunk });

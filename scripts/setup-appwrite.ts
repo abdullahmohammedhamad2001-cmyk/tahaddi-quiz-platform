@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import * as tar from "tar";
 import { buckets, functions, tables, type ColumnDef } from "../appwrite/schema";
-import { DATABASE_ID, SUPER_ADMIN_LABEL } from "../src/lib/appwrite/ids";
+import { BUCKETS, DATABASE_ID, SUPER_ADMIN_LABEL } from "../src/lib/appwrite/ids";
 
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
 const PROJECT = process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
@@ -176,7 +176,7 @@ async function ensureFunctions() {
       log(`✓ أنشأت الدالة: ${f.id}`);
     }
 
-    const vars = { DATABASE_ID, SECTION_LOGOS_BUCKET_ID: "section-logos" };
+    const vars = { DATABASE_ID, SECTION_LOGOS_BUCKET_ID: BUCKETS.sectionLogos };
     const { variables } = await fns.listVariables({ functionId: f.id });
     for (const [key, value] of Object.entries(vars)) {
       const existing = variables.find((v) => v.key === key);

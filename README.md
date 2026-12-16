@@ -45,6 +45,7 @@ cp .env.example .env.local
 ثم املأ القيم في `.env.local`:
 - `NEXT_PUBLIC_APPWRITE_ENDPOINT` و `NEXT_PUBLIC_APPWRITE_PROJECT_ID`: من الخطوة 1.
 - `APPWRITE_API_KEY`: المفتاح من الخطوة 2.
+- `APPWRITE_BUCKET_ID` (اختياري): إذا كانت خطتك مجانية فهي تسمح بمخزن ملفات واحد فقط، فاكتب هنا اسماً مثل `tahaddi-files` حتى تُحفظ كل الملفات فيه.
 - `SUPER_ADMIN_EMAIL`: بريدك أنت (مالك المنصة).
 - `SEED_ADMIN_EMAIL` و `SEED_ADMIN_PASSWORD`: بريد وكلمة مرور تختارهما لحساب المدرسة التجريبية (اختياري).
 
@@ -54,8 +55,8 @@ npm install
 npm run appwrite:setup
 ```
 السكربت ينشئ كل شيء تلقائياً، ويمكن تشغيله أكثر من مرة بأمان (يضيف الناقص فقط):
-- قاعدة البيانات `tahaddi` وجداولها التسعة مع الأعمدة والفهارس.
-- مخازن الملفات الثلاثة.
+- قاعدة البيانات `tahaddi` وجداولها العشرة مع الأعمدة والفهارس.
+- مخازن الملفات الثلاثة (أو مخزن واحد مشترك إذا وضعت `APPWRITE_BUCKET_ID`).
 - دالة توليد الدرع `generate-section-logo` مع رفع كودها.
 - علامة `superadmin` على حسابك إذا كان مسجلاً.
 
@@ -83,7 +84,9 @@ npm run seed
 
 ## رفع المنصة على الإنترنت عبر Appwrite Sites
 
-المنصة تشتغل على **Appwrite Sites** مباشرة (يدعم Next.js مع السيرفر). كل الخطوات من حسابك، ومفتاح الـ API يبقى داخل إعدادات الموقع في Appwrite.
+المنصة تشتغل على **Appwrite Sites** مباشرة (يدعم Next.js مع السيرفر).
+على Sites **لا تحتاج مفتاح API مخزّن**: Appwrite يرسل مع كل طلب مفتاحاً مؤقتاً (الترويسة `x-appwrite-key`) محدوداً بصلاحيات الموقع، والكود يستعمله تلقائياً. فقط أعطِ الموقع هذه الصلاحيات (Scopes) من إعداداته:
+`users.read` `users.write` `sessions.write` `teams.read` `teams.write` `databases.read` `tables.read` `rows.read` `rows.write` `buckets.read` `files.read` `files.write` `functions.read` `execution.read` `execution.write`
 
 ### الطريقة الأولى: من GitHub (الأسهل، وكل تحديث يرتفع تلقائياً)
 1. ارفع مجلد المشروع إلى مستودع **خاص** في GitHub (ملف `.env.local` لا يرتفع لأنه مستثنى).
@@ -94,8 +97,8 @@ npm run seed
    - Build command: `npm run build`
    - Runtime: Node 22 (أو أحدث نسخة متاحة)
 4. في **Environment variables** أضف نفس متغيرات `.env.local`:
-   `NEXT_PUBLIC_APPWRITE_ENDPOINT` و `NEXT_PUBLIC_APPWRITE_PROJECT_ID` و `APPWRITE_API_KEY` و `APPWRITE_DATABASE_ID`.
-   علّم `APPWRITE_API_KEY` كمتغير سري (Secret) إذا ظهر لك الخيار.
+   `NEXT_PUBLIC_APPWRITE_ENDPOINT` و `NEXT_PUBLIC_APPWRITE_PROJECT_ID` و `APPWRITE_DATABASE_ID` و (إذا تستعمله) `APPWRITE_BUCKET_ID`.
+   لا حاجة لـ `APPWRITE_API_KEY` على Sites.
 5. اضغط **Deploy**. بعد انتهاء البناء يعطيك Appwrite رابطاً مثل `https://tahaddi.appwrite.network`.
 6. من **Overview > Integrations > Platforms** أضف منصة Web باسم هذا النطاق (تحتاجها شاشة العرض المباشر من المرحلة 3).
 
