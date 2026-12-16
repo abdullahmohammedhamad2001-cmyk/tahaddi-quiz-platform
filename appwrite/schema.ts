@@ -1,6 +1,7 @@
 // Full data model for "تحدي" — tables (Appwrite TablesDB = collections), columns,
 // indexes, buckets and functions. The setup script reads this file.
 import { BUCKETS, FUNCTIONS, TABLES } from "../src/lib/appwrite/ids";
+import { CATEGORIES, DIFFICULTIES, QUESTION_TYPES, STREAMS } from "../src/lib/constants";
 
 export type ColumnDef =
   | { key: string; type: "varchar"; size: number; required?: boolean; default?: string; array?: boolean }
@@ -29,10 +30,6 @@ export type TableDef = {
 
 const ID = 36; // Appwrite ids are up to 36 chars
 
-export const STREAMS = ["scientific", "literary", "general"] as const;
-export const QUESTION_TYPES = ["curriculum", "general", "exam", "competitive"] as const;
-export const CATEGORIES = ["poets", "history", "science", "geography", "culture", "religion", "sports"] as const;
-export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export const COMPETITION_STATUS = ["draft", "live", "paused", "finished"] as const;
 export const COMPETITION_PHASE = ["intro", "round_title", "question", "reveal", "leaderboard", "winner"] as const;
 

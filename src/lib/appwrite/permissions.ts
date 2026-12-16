@@ -21,3 +21,25 @@ export function schoolScopedPermissions(teamId: string) {
 export function schoolFilePermissions(teamId: string) {
   return [Permission.read(Role.team(teamId)), Permission.read(superAdmin)];
 }
+
+/** A school's own question: every teacher in the school can read, edit and delete it. */
+export function schoolQuestionPermissions(teamId: string) {
+  return [
+    Permission.read(Role.team(teamId)),
+    Permission.update(Role.team(teamId)),
+    Permission.delete(Role.team(teamId)),
+    Permission.read(superAdmin),
+    Permission.update(superAdmin),
+    Permission.delete(superAdmin),
+  ];
+}
+
+/** The shared bank: every signed-in user can read; only the platform owner changes it. */
+export function globalQuestionPermissions() {
+  return [Permission.read(Role.users()), Permission.update(superAdmin), Permission.delete(superAdmin)];
+}
+
+/** Picture of a question. */
+export function questionFilePermissions(teamId: string | null) {
+  return teamId ? schoolFilePermissions(teamId) : [Permission.read(Role.users())];
+}

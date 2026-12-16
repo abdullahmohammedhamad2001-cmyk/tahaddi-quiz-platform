@@ -1,12 +1,21 @@
 import { PageHeader } from "@/components/ui";
-import type { School } from "@/lib/types";
+import type { School, Subject } from "@/lib/types";
+import { SubjectsManager } from "./subjects-manager";
 
-export function AdminView({ schools, counts }: { schools: School[]; counts: { schools: number; grades: number; sections: number } }) {
+export function AdminView({
+  schools,
+  counts,
+  subjects,
+}: {
+  schools: School[];
+  counts: { schools: number; grades: number; sections: number; questions: number };
+  subjects: Subject[];
+}) {
   return (
     <div className="rise">
       <PageHeader title="إدارة المنصة" subtitle="كل المدارس المسجّلة على تحدي." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[{ n: counts.schools, l: "مدرسة" }, { n: counts.grades, l: "صف" }, { n: counts.sections, l: "شعبة" }].map((s) => (
+      <div className="grid gap-4 sm:grid-cols-4">
+        {[{ n: counts.schools, l: "مدرسة" }, { n: counts.grades, l: "صف" }, { n: counts.sections, l: "شعبة" }, { n: counts.questions, l: "سؤال" }].map((s) => (
           <div key={s.l} className="glass p-5">
             <p className="font-display text-5xl text-gold">{s.n}</p>
             <p className="text-white/70">{s.l}</p>
@@ -37,6 +46,7 @@ export function AdminView({ schools, counts }: { schools: School[]; counts: { sc
           </tbody>
         </table>
       </div>
+      <SubjectsManager subjects={subjects.map((s) => ({ id: s.$id, name: s.name, level: s.level, stream: s.stream }))} />
     </div>
   );
 }

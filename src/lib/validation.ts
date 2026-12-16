@@ -76,3 +76,9 @@ export function readImageFile(value: FormDataEntryValue | null): { file: File | 
 export function fieldErrors(err: z.ZodError) {
   return z.flattenError(err).fieldErrors as Record<string, string[] | undefined>;
 }
+
+export const subjectSchema = z.object({
+  name: z.string().trim().min(2, { error: "اكتب اسم المادة" }).max(96, { error: "الاسم طويل جداً" }),
+  level: z.coerce.number({ error: "اختر الصف" }).int().min(1, { error: "اختر الصف" }).max(6),
+  stream: z.enum(["scientific", "literary", "general"], { error: "اختر الفرع" }),
+});

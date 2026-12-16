@@ -18,6 +18,7 @@ export function navItems(school: School | null, isSchoolAdmin: boolean, isSuperA
       );
     }
   }
+  if (school || isSuperAdmin) items.push({ href: "/dashboard/questions", label: "بنك الأسئلة", icon: "❓" });
   if (isSuperAdmin) items.push({ href: "/admin", label: "إدارة المنصة", icon: "👑" });
   return items;
 }

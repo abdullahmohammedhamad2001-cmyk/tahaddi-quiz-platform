@@ -4,8 +4,12 @@ import { App, routes } from "./app";
 import { navigate } from "./router";
 import "./phases";
 
+// pages with query strings that change what renders
+const extra = ["/dashboard/questions?type=general&category=poets", "/dashboard/questions?page=3", "/dashboard/questions?q=نيوتن", "/dashboard/questions/edit?id=q1"];
+
 let failed = 0;
-for (const r of routes) {
+for (const path of [...routes.map((r) => r.path), ...extra]) {
+  const r = { path };
   navigate(r.path);
   try {
     const html = renderToString(<App />);

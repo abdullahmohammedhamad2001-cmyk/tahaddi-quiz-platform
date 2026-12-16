@@ -14,6 +14,7 @@ import { SchoolForm } from "@/components/school-form";
 import { fileUrl } from "@/lib/files";
 import { navigate, useRoute } from "./router";
 import { resetDemo, useDemo, type DemoState } from "./store";
+import { demoQuestions, demoSubjects } from "./phase2-data";
 
 type Route = {
   path: string;
@@ -72,7 +73,13 @@ export const routes: Route[] = [
     title: "إدارة المنصة",
     render: (s) => {
       const schools = [...(s.school ? [s.school] : []), ...s.otherSchools];
-      return <AdminView schools={schools} counts={{ schools: schools.length, grades: s.grades.length + 9, sections: s.sections.length + 24 }} />;
+      return (
+        <AdminView
+          schools={schools}
+          counts={{ schools: schools.length, grades: s.grades.length + 9, sections: s.sections.length + 24, questions: demoQuestions(s).length }}
+          subjects={demoSubjects(s)}
+        />
+      );
     },
   },
 ];

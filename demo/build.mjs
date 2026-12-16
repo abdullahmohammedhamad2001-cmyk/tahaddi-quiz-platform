@@ -44,7 +44,7 @@ if (check) {
     bundle: true,
     platform: "node",
     format: "esm",
-    banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+    banner: { js: "import { createRequire as __demoRequire } from 'node:module'; const require = __demoRequire(import.meta.url);" },
     jsx: "automatic",
     outfile: path.join(root, "node_modules/.cache/demo-smoke.mjs"),
     tsconfig: path.join(root, "tsconfig.json"),

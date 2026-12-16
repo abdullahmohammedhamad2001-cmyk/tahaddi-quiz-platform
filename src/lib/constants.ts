@@ -34,3 +34,40 @@ export const SECTION_COLORS = [
 
 export const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 export const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+// ---- Question bank
+export const QUESTION_TYPES = ["curriculum", "general", "exam", "competitive"] as const;
+export const CATEGORIES = ["poets", "history", "science", "geography", "culture", "religion", "sports"] as const;
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export const STREAMS = ["scientific", "literary", "general"] as const;
+
+export const QUESTION_TYPE_LABELS: Record<(typeof QUESTION_TYPES)[number], string> = {
+  curriculum: "منهجي",
+  general: "عام",
+  exam: "وزاري",
+  competitive: "تنافسي",
+};
+
+export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
+  poets: "شعراء",
+  history: "تاريخ",
+  science: "علوم",
+  geography: "جغرافيا",
+  culture: "ثقافة عامة",
+  religion: "دين",
+  sports: "رياضة",
+};
+
+export const DIFFICULTY_LABELS: Record<(typeof DIFFICULTIES)[number], string> = {
+  easy: "سهل",
+  medium: "متوسط",
+  hard: "صعب",
+};
+
+/** Answer letters shown on the options, in order. */
+export const OPTION_LETTERS = ["أ", "ب", "ج", "د"] as const;
+
+export const DEFAULT_TIME_LIMIT = 30;
+export const DEFAULT_POINTS = 10;
+export const MAX_IMPORT_ROWS = 1000;
+export const QUESTIONS_PER_PAGE = 20;

@@ -1,18 +1,20 @@
 /*
- * Demo data for phase 1: one school, its admin account, grades and sections
- * (with generated shield logos), plus the shared subjects list.
- * Safe to run again: it reuses what already exists.
- * The 100 sample questions are added to this script in phase 2 (question bank).
+ * Demo data: one school, its admin account, grades and sections (with
+ * generated shield logos), the shared subjects list and 100 sample questions
+ * in the shared question bank. Safe to run again: it reuses what exists.
  *
  *   npm run seed
  *
  * Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env.local (your choice).
  */
-import { AppwriteException, Client, Functions, ID, Query, TablesDB, Teams, Users } from "node-appwrite";
+import { AppwriteException, Client, Functions, ID, Query, TablesDB, Teams, Users, type Models } from "node-appwrite";
 import { DATABASE_ID, FUNCTIONS, SCHOOL_ROLES, TABLES } from "../src/lib/appwrite/ids";
-import { schoolScopedPermissions } from "../src/lib/appwrite/permissions";
+import { globalQuestionPermissions, schoolScopedPermissions } from "../src/lib/appwrite/permissions";
 import { gradeName } from "../src/lib/constants";
+import { questionKey } from "../src/lib/questions";
 import type { Stream } from "../src/lib/types";
+import { SAMPLE_QUESTIONS, samplePoints, sampleTime } from "./data/sample-questions";
+import { SUBJECTS } from "./data/subjects";
 
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
 const PROJECT = process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
@@ -52,23 +54,6 @@ const SECTIONS = [
   { letter: "ب", color: "#E53935" },
   { letter: "ج", color: "#43A047" },
   { letter: "د", color: "#8E24AA" },
-];
-
-const SUBJECTS: { name: string; levels: number[]; stream: Stream }[] = [
-  { name: "الرياضيات", levels: [4, 5, 6], stream: "scientific" },
-  { name: "الفيزياء", levels: [4, 5, 6], stream: "scientific" },
-  { name: "الكيمياء", levels: [4, 5, 6], stream: "scientific" },
-  { name: "الأحياء", levels: [4, 5, 6], stream: "scientific" },
-  { name: "اللغة العربية", levels: [4, 5, 6], stream: "scientific" },
-  { name: "اللغة الإنكليزية", levels: [4, 5, 6], stream: "scientific" },
-  { name: "التربية الإسلامية", levels: [4, 5, 6], stream: "scientific" },
-  { name: "اللغة العربية", levels: [4, 5, 6], stream: "literary" },
-  { name: "التاريخ", levels: [4, 5, 6], stream: "literary" },
-  { name: "الجغرافية", levels: [4, 5, 6], stream: "literary" },
-  { name: "الاقتصاد", levels: [5, 6], stream: "literary" },
-  { name: "الرياضيات", levels: [4, 5, 6], stream: "literary" },
-  { name: "اللغة الإنكليزية", levels: [4, 5, 6], stream: "literary" },
-  { name: "التربية الإسلامية", levels: [4, 5, 6], stream: "literary" },
 ];
 
 async function findOne<T extends Record<string, unknown>>(tableId: string, queries: string[]) {
@@ -147,6 +132,58 @@ async function main() {
     }
   }
   console.log("✓ قائمة المواد");
+
+  // 5. sample questions in the shared bank (schoolId = null)
+  const { rows: allSubjects } = await db.listRows<{ $id: string; name: string; level: number; stream: Stream } & Models.Row>({
+    databaseId: DATABASE_ID,
+    tableId: TABLES.subjects,
+    queries: [Query.limit(500)],
+  });
+  const existing = new Set<string>();
+  let cursor: string | undefined;
+  for (;;) {
+    const { rows } = await db.listRows<{ text: string } & Models.Row>({
+      databaseId: DATABASE_ID,
+      tableId: TABLES.questions,
+      queries: [Query.isNull("schoolId"), Query.select(["$id", "text"]), Query.limit(500), ...(cursor ? [Query.cursorAfter(cursor)] : [])],
+    });
+    rows.forEach((r) => existing.add(questionKey(r.text)));
+    if (rows.length < 500) break;
+    cursor = rows[rows.length - 1].$id;
+  }
+  let added = 0;
+  for (const q of SAMPLE_QUESTIONS) {
+    if (existing.has(questionKey(q.text))) continue;
+    const subject = q.subject && allSubjects.find((s) => s.name === q.subject!.name && s.level === q.subject!.level && s.stream === q.subject!.stream);
+    if (q.subject && !subject) {
+      console.log(`  ! المادة ${q.subject.name} غير موجودة، تخطيت: ${q.text}`);
+      continue;
+    }
+    await db.createRow({
+      databaseId: DATABASE_ID,
+      tableId: TABLES.questions,
+      rowId: ID.unique(),
+      data: {
+        type: q.type,
+        subjectId: subject ? subject.$id : null,
+        chapter: q.chapter ?? null,
+        category: q.category ?? null,
+        level: subject ? subject.level : null,
+        stream: subject ? subject.stream : null,
+        text: q.text,
+        options: q.options,
+        correctIndex: q.answer,
+        difficulty: q.difficulty,
+        timeLimit: sampleTime(q),
+        points: samplePoints(q),
+        mediaFileId: null,
+        schoolId: null,
+      },
+      permissions: globalQuestionPermissions(),
+    });
+    added++;
+  }
+  console.log(`✓ الأسئلة النموذجية: أُضيف ${added} سؤال إلى البنك العام`);
   console.log(`\n✓ تمت البيانات التجريبية. ادخل بالبريد ${ADMIN_EMAIL}`);
 }
 

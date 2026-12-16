@@ -84,3 +84,13 @@ export async function requireSchoolAdmin() {
   if (!ctx.isSchoolAdmin) redirect("/dashboard");
   return ctx;
 }
+
+/** The question bank: a school's teachers and admins, and the platform owner. */
+export async function requireQuestionAccess() {
+  const ctx = await getSchoolContext();
+  if (!((ctx.school && ctx.isTeacher) || ctx.user.isSuperAdmin)) redirect("/dashboard");
+  return {
+    ctx,
+    who: { schoolId: ctx.school?.$id ?? null, isTeacher: ctx.isTeacher, isSuperAdmin: ctx.user.isSuperAdmin },
+  };
+}

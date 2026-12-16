@@ -54,3 +54,40 @@ export type Member = {
   roles: string[];
   confirmed: boolean;
 };
+
+export type QuestionType = "curriculum" | "general" | "exam" | "competitive";
+export type Category = "poets" | "history" | "science" | "geography" | "culture" | "religion" | "sports";
+export type Difficulty = "easy" | "medium" | "hard";
+
+export type Subject = Models.Row & {
+  name: string;
+  level: number;
+  stream: Stream;
+};
+
+export type Question = Models.Row & {
+  type: QuestionType;
+  subjectId: string | null;
+  chapter: string | null;
+  category: Category | null;
+  level: number | null;
+  stream: Stream | null;
+  text: string;
+  options: string[];
+  correctIndex: number;
+  difficulty: Difficulty | null;
+  timeLimit: number | null;
+  points: number | null;
+  mediaFileId: string | null;
+  /** null = shared bank for every school */
+  schoolId: string | null;
+};
+
+export type ImportReport = {
+  ok?: boolean;
+  error?: string;
+  imported: number;
+  /** spreadsheet row numbers skipped because the same question already exists */
+  duplicates: number[];
+  errors: { row: number; messages: string[] }[];
+};
