@@ -46,26 +46,20 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
 export async function register(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  const { name, identifier, password } = parsed.data;
+  const { name, email, phone, password } = parsed.data;
   try {
-    if (identifier.kind === "email") {
-      const { account } = await createAdminClient();
-      await account.create({ userId: ID.unique(), email: identifier.email, password, name });
-      const secret = await startSession(identifier.email, password);
-      // A 6-digit code goes to the new address; the dashboard waits until it is entered.
-      await createClientForSecret(secret)
-        .account.createEmailVerificationOTP()
-        .catch(() => undefined); // the code page offers "send again"
-    } else {
-      // Phone accounts get a stand-in email so they can sign in with a password.
-      const { users } = await createAdminClient();
-      await users.create({ userId: ID.unique(), email: phoneEmail(identifier.phone), phone: identifier.phone, password, name });
-      await startSession(phoneEmail(identifier.phone), password);
-    }
+    // The server SDK is the one that can set both email and phone on a new account.
+    const { users } = await createAdminClient();
+    await users.create({ userId: ID.unique(), email, phone, password, name });
+    const secret = await startSession(email, password);
+    // A 6-digit code goes to the email; the dashboard waits until it is entered.
+    await createClientForSecret(secret)
+      .account.createEmailVerificationOTP()
+      .catch(() => undefined); // the code page offers "send again"
   } catch (e) {
     return { error: arabicError(e) };
   }
-  redirect(identifier.kind === "email" ? "/verify-email" : "/dashboard");
+  redirect("/verify-email");
 }
 
 /** Confirms the email with the 6-digit code, then sends the welcome email once. */

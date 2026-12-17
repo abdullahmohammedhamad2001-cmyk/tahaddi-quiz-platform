@@ -1,4 +1,3 @@
-import { phoneEmail } from "@/lib/identity";
 import { fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 import { navigate } from "../../router";
@@ -18,8 +17,7 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   await pause();
   // A fresh account starts without a school, so the onboarding form shows.
-  const { name, identifier } = parsed.data;
-  const email = identifier.kind === "email" ? identifier.email : phoneEmail(identifier.phone);
+  const { name, email } = parsed.data;
   setState((s) => ({
     loggedIn: true,
     user: { ...s.user, name, email },

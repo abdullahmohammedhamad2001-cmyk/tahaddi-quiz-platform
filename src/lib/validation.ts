@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GOVERNORATES, LOGO_TYPES, MAX_LOGO_BYTES, SECTION_LETTERS } from "./constants";
-import { parseIdentifier, type Identifier } from "./identity";
+import { normalizePhone, parseIdentifier, type Identifier } from "./identity";
 
 const hexColor = z
   .string()
@@ -33,9 +33,38 @@ export const loginSchema = z.object({
   password: z.string().min(1, { error: "اكتب كلمة المرور" }),
 });
 
+/** Sign-up email: a real address the 6-digit code can reach. */
+const signupEmail = z
+  .string({ error: "اكتب البريد الإلكتروني" })
+  .trim()
+  .min(1, { error: "اكتب البريد الإلكتروني" })
+  .transform((v, ctx) => {
+    const id = parseIdentifier(v);
+    if (!id || id.kind !== "email") {
+      ctx.addIssue({ code: "custom", message: "اكتب بريداً إلكترونياً صحيحاً مثل name@gmail.com" });
+      return z.NEVER;
+    }
+    return id.email;
+  });
+
+/** Sign-up phone number, stored on the account in E.164 form. */
+const signupPhone = z
+  .string({ error: "اكتب رقم الهاتف" })
+  .trim()
+  .min(1, { error: "اكتب رقم الهاتف" })
+  .transform((v, ctx) => {
+    const phone = normalizePhone(v);
+    if (!phone) {
+      ctx.addIssue({ code: "custom", message: "اكتب رقم هاتف صحيحاً مثل 07701234567" });
+      return z.NEVER;
+    }
+    return phone;
+  });
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, { error: "اكتب اسمك (حرفان على الأقل)" }).max(128),
-  identifier,
+  email: signupEmail,
+  phone: signupPhone,
   password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
 });
 
