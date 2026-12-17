@@ -10,7 +10,7 @@ import { SITE } from "./site";
  * Sign-up email codes sent through Appwrite Messaging (Resend), so they come
  * from the platform's own domain. Appwrite's built-in code email can only use
  * a custom domain with custom SMTP, which the Free plan doesn't include.
- * Without an email provider the caller falls back to Appwrite's own code.
+ * Without an email provider no code is sent.
  */
 
 const CODE_TTL_MS = 15 * 60 * 1000;
@@ -37,7 +37,7 @@ async function readRow(userId: string): Promise<CodeRow | null> {
 
 /**
  * Emails a fresh 6-digit code. Returns false when no email provider is set up
- * (so the caller uses Appwrite's own code instead).
+ * (the caller then shows an error; Appwrite's own mailer is never used).
  */
 export async function sendEmailCode(userId: string): Promise<boolean> {
   if (!(await emailProviderReady())) return false;

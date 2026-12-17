@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { AppwriteException, ID, OAuthProvider, Query } from "node-appwrite";
 import {
   createAdminClient,
-  createClientForSecret,
   createSessionClient,
   SESSION_COOKIE,
   setSessionCookie,
@@ -52,21 +51,19 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
     // The server SDK is the one that can set both email and phone on a new account.
     const { users } = await createAdminClient();
     const user = await users.create({ userId: ID.unique(), email, phone, password, name });
-    const secret = await startSession(email, password);
+    await startSession(email, password);
     // A 6-digit code goes to the email (from the platform's own domain when the
     // email provider is set up); the dashboard waits until it is entered.
-    await sendCode(user.$id, secret).catch(() => undefined); // the code page offers "send again"
+    await sendCode(user.$id).catch(() => undefined); // the code page offers "send again"
   } catch (e) {
     return { error: arabicError(e) };
   }
   redirect("/verify-email");
 }
 
-/** Our own code through Resend when possible, otherwise Appwrite's code email. */
-async function sendCode(userId: string, secret?: string): Promise<void> {
-  if (await sendEmailCode(userId)) return;
-  const account = secret ? createClientForSecret(secret).account : (await createSessionClient())?.account;
-  await account?.createEmailVerificationOTP();
+/** Every code goes from the platform's own domain; Appwrite's own mailer is never used. */
+async function sendCode(userId: string): Promise<void> {
+  if (!(await sendEmailCode(userId))) throw new EmailCodeError("تعذّر إرسال الكود الآن، حاول بعد قليل");
 }
 
 /** Confirms the email with the 6-digit code, then sends the welcome email once. */

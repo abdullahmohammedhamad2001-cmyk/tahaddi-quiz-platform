@@ -33,6 +33,9 @@ export function emailHtml(title: string, body: string) {
     .join("");
   return `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;background:#0b1026;padding:24px;color:#ffffff">
   <div style="max-width:560px;margin:0 auto;background:#121a3d;border-radius:16px;padding:28px;border:1px solid #f5b70033">
+    <div style="text-align:center;margin:0 0 20px">
+      <img src="${SITE.url}/assets/img/logo.png" width="96" height="96" alt="${escapeHtml(SITE.name)}" style="display:inline-block;width:96px;height:96px;border-radius:20px;border:2px solid #f5b700">
+    </div>
     <h1 style="margin:0 0 18px;color:#f5b700;font-size:24px">${escapeHtml(title)}</h1>
     ${paragraphs}
     <p style="margin:24px 0 0;color:#ffffff99;font-size:13px">${escapeHtml(SITE.name)}، ${escapeHtml(SITE.tagline)}</p>
