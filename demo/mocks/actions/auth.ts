@@ -38,3 +38,19 @@ export async function logout() {
   navigate("/login");
   void getState;
 }
+
+export async function verifyEmail(): Promise<ActionState> {
+  await pause();
+  navigate("/dashboard");
+  return {};
+}
+
+export async function resendEmailCode(): Promise<ActionState> {
+  await pause();
+  return { ok: true, message: "أرسلنا كوداً جديداً إلى بريدك" };
+}
+
+export async function signInWithGoogle(): Promise<ActionState> {
+  await pause();
+  return { error: "الدخول بحساب Google يشتغل على المنصة الحقيقية فقط" };
+}

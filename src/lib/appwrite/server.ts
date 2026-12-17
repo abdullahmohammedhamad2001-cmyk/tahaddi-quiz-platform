@@ -1,5 +1,5 @@
 import "server-only";
-import { Account, Client, Functions, Storage, TablesDB, Teams, Users } from "node-appwrite";
+import { Account, Client, Functions, Messaging, Storage, TablesDB, Teams, Users } from "node-appwrite";
 import { cookies, headers } from "next/headers";
 
 export const SESSION_COOKIE = "tahaddi_session";
@@ -60,7 +60,25 @@ export async function createAdminClient() {
     teams: new Teams(client),
     users: new Users(client),
     functions: new Functions(client),
+    messaging: new Messaging(client),
   };
+}
+
+/** A client for one session secret, e.g. right after sign-in before the cookie is read back. */
+export function createClientForSecret(secret: string) {
+  const client = baseClient().setSession(secret);
+  return { account: new Account(client) };
+}
+
+/** Stores a session secret in the httpOnly cookie the server reads on every request. */
+export async function setSessionCookie(secret: string, expire: string) {
+  (await cookies()).set(SESSION_COOKIE, secret, {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    expires: new Date(expire),
+  });
 }
 
 /** Client acting as the signed-in user: Appwrite enforces row and file permissions. */

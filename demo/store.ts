@@ -31,7 +31,7 @@ export function row<T extends object>(data: T, id = newId()) {
 }
 
 const SCHOOL_ID = "demo-school";
-const USER: CurrentUser = { id: "u-admin", name: "مدير المدرسة", email: "admin@demo.iq", isSuperAdmin: true };
+const USER: CurrentUser = { id: "u-admin", name: "مدير المدرسة", email: "admin@demo.iq", isSuperAdmin: true, needsEmailCode: false };
 
 function seed(): DemoState {
   const school: School = row(

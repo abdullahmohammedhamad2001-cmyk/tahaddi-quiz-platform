@@ -13,6 +13,9 @@ export function arabicError(e: unknown, fallback = "صار خطأ غير متو�
       case "user_email_already_exists":
       case "user_phone_already_exists":
         return "هذا البريد أو رقم الهاتف مسجّل من قبل";
+      case "user_invalid_token":
+      case "user_invalid_code":
+        return "الكود غير صحيح أو انتهت صلاحيته، اطلب كوداً جديداً";
       case "user_blocked":
         return "هذا الحساب موقوف";
       case "general_rate_limit_exceeded":

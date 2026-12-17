@@ -21,7 +21,10 @@ export function navItems(school: School | null, isSchoolAdmin: boolean, isSuperA
   }
   if (school) items.push({ href: "/dashboard/competitions", label: "المسابقات", icon: "🏆" }, { href: "/dashboard/leaderboard", label: "ترتيب الشعب", icon: "📊" });
   if (school || isSuperAdmin) items.push({ href: "/dashboard/questions", label: "بنك الأسئلة", icon: "❓" });
-  if (isSuperAdmin) items.push({ href: "/admin", label: "إدارة المنصة", icon: "👑" });
+  if (isSuperAdmin) {
+    items.push({ href: "/admin", label: "إدارة المنصة", icon: "👑" });
+    items.push({ href: "/admin/notifications", label: "الإشعارات", icon: "✉️" });
+  }
   return items;
 }
 

@@ -10,7 +10,7 @@ export function SidebarNav({ items, horizontal = false }: { items: NavItem[]; ho
   return (
     <nav className={horizontal ? "flex gap-1 whitespace-nowrap" : "flex flex-col gap-1"}>
       {items.map((item) => {
-        const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+        const active = item.href === "/dashboard" || item.href === "/admin" ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}

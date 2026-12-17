@@ -106,3 +106,12 @@ export const subjectSchema = z.object({
   level: z.coerce.number({ error: "اختر الصف" }).int().min(1, { error: "اختر الصف" }).max(6),
   stream: z.enum(["scientific", "literary", "general"], { error: "اختر الفرع" }),
 });
+
+/** The 6-digit code Appwrite emails; Arabic-Indic digits are accepted too. */
+export const emailCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/\s/g, ""))
+    .refine((v) => /^\d{6}$/.test(v), "الكود 6 أرقام"),
+});

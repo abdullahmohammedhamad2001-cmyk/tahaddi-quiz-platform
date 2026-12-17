@@ -44,6 +44,8 @@ export type CurrentUser = {
   name: string;
   email: string;
   isSuperAdmin: boolean;
+  /** Signed up with a real email that has not been confirmed with the emailed code yet. */
+  needsEmailCode: boolean;
 };
 
 export type Member = {

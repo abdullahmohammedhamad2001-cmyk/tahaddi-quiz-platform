@@ -2,23 +2,26 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ID, Query } from "node-appwrite";
-import { createAdminClient, createSessionClient, SESSION_COOKIE } from "@/lib/appwrite/server";
+import { AppwriteException, ID, OAuthProvider, Query } from "node-appwrite";
+import {
+  createAdminClient,
+  createClientForSecret,
+  createSessionClient,
+  SESSION_COOKIE,
+  setSessionCookie,
+} from "@/lib/appwrite/server";
 import { arabicError } from "@/lib/errors";
 import { phoneEmail, type Identifier } from "@/lib/identity";
-import { fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
+import { sendWelcome } from "@/lib/notify";
+import { googleLoginEnabled, requestOrigin } from "@/lib/origin";
+import { emailCodeSchema, fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
-async function startSession(email: string, password: string) {
+async function startSession(email: string, password: string): Promise<string> {
   const { account } = await createAdminClient();
   const session = await account.createEmailPasswordSession({ email, password });
-  (await cookies()).set(SESSION_COOKIE, session.secret, {
-    path: "/",
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    expires: new Date(session.expire),
-  });
+  await setSessionCookie(session.secret, session.expire);
+  return session.secret;
 }
 
 /** The email Appwrite signs this identifier in with. */
@@ -45,22 +48,70 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const { name, identifier, password } = parsed.data;
   try {
-    let email: string;
     if (identifier.kind === "email") {
-      email = identifier.email;
       const { account } = await createAdminClient();
-      await account.create({ userId: ID.unique(), email, password, name });
+      await account.create({ userId: ID.unique(), email: identifier.email, password, name });
+      const secret = await startSession(identifier.email, password);
+      // A 6-digit code goes to the new address; the dashboard waits until it is entered.
+      await createClientForSecret(secret)
+        .account.createEmailVerificationOTP()
+        .catch(() => undefined); // the code page offers "send again"
     } else {
       // Phone accounts get a stand-in email so they can sign in with a password.
-      email = phoneEmail(identifier.phone);
       const { users } = await createAdminClient();
-      await users.create({ userId: ID.unique(), email, phone: identifier.phone, password, name });
+      await users.create({ userId: ID.unique(), email: phoneEmail(identifier.phone), phone: identifier.phone, password, name });
+      await startSession(phoneEmail(identifier.phone), password);
     }
-    await startSession(email, password);
+  } catch (e) {
+    return { error: arabicError(e) };
+  }
+  redirect(identifier.kind === "email" ? "/verify-email" : "/dashboard");
+}
+
+/** Confirms the email with the 6-digit code, then sends the welcome email once. */
+export async function verifyEmail(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = emailCodeSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const session = await createSessionClient();
+  if (!session) redirect("/login");
+  try {
+    const me = await session.account.get();
+    await session.account.updateEmailVerificationOTP({ userId: me.$id, secret: parsed.data.code });
+    await sendWelcome(me.$id, await requestOrigin());
   } catch (e) {
     return { error: arabicError(e) };
   }
   redirect("/dashboard");
+}
+
+export async function resendEmailCode(): Promise<ActionState> {
+  const session = await createSessionClient();
+  if (!session) redirect("/login");
+  try {
+    await session.account.createEmailVerificationOTP();
+  } catch (e) {
+    if (e instanceof AppwriteException && e.type === "user_email_already_verified") redirect("/dashboard");
+    return { error: arabicError(e) };
+  }
+  return { ok: true, message: "أرسلنا كوداً جديداً إلى بريدك" };
+}
+
+/** Sends the browser to Google; Appwrite brings it back to /oauth with a one-time secret. */
+export async function signInWithGoogle(): Promise<ActionState> {
+  if (!googleLoginEnabled()) return { error: "الدخول بحساب Google غير مفعّل بعد" };
+  let url: string;
+  try {
+    const origin = await requestOrigin();
+    const { account } = await createAdminClient();
+    url = await account.createOAuth2Token({
+      provider: OAuthProvider.Google,
+      success: `${origin}/oauth`,
+      failure: `${origin}/login?google=failed`,
+    });
+  } catch (e) {
+    return { error: arabicError(e) };
+  }
+  redirect(url);
 }
 
 export async function logout() {

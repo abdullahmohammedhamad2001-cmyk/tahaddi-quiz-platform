@@ -61,3 +61,8 @@ export function displayContact(email: string | null | undefined): string {
   const suffix = `@${PHONE_EMAIL_DOMAIN}`;
   return email.endsWith(suffix) ? `+${email.slice(0, -suffix.length)}` : email;
 }
+
+/** True for the stand-in email a phone-only account gets: no mail can reach it. */
+export function isPhoneEmail(email: string): boolean {
+  return email.toLowerCase().endsWith(`@${PHONE_EMAIL_DOMAIN}`);
+}

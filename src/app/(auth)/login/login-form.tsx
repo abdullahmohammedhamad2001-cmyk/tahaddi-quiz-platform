@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { login } from "@/app/actions/auth";
+import { GoogleButton } from "@/components/google-button";
 import { Field, FormMessage, SubmitButton } from "@/components/ui";
 import type { ActionState } from "@/lib/types";
 
-export function LoginForm() {
+export function LoginForm({ google = false, googleFailed = false }: { google?: boolean; googleFailed?: boolean }) {
   const [state, action] = useActionState<ActionState, FormData>(login, {});
   return (
+    <div className="flex flex-col gap-3">
     <form action={action} className="glass flex flex-col gap-4 p-7">
       <h1 className="text-center font-display text-4xl gold-text">تسجيل الدخول</h1>
       <p className="-mt-2 text-center text-sm text-white/60">لوحة المدرسة والمعلمين</p>
@@ -27,5 +29,7 @@ export function LoginForm() {
         </Link>
       </p>
     </form>
+    {google && <GoogleButton failed={googleFailed} />}
+    </div>
   );
 }

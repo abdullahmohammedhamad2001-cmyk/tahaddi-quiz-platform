@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { Query } from "node-appwrite";
 import { createSessionClient } from "./appwrite/server";
+import { isPhoneEmail } from "./identity";
 import { DATABASE_ID, SCHOOL_ROLES, SUPER_ADMIN_LABEL, TABLES } from "./appwrite/ids";
 import type { CurrentUser, School } from "./types";
 
@@ -17,6 +18,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       name: u.name,
       email: u.email,
       isSuperAdmin: u.labels.includes(SUPER_ADMIN_LABEL),
+      needsEmailCode: Boolean(u.email) && !u.emailVerification && !isPhoneEmail(u.email),
     };
   } catch {
     return null;
@@ -26,6 +28,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.needsEmailCode) redirect("/verify-email");
   return user;
 }
 
