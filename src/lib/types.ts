@@ -176,4 +176,6 @@ export type DemoRequest = Models.Row & {
   governorate: string | null;
   message: string | null;
   status: string;
+  replyText?: string | null;
+  repliedAt?: string | null;
 };

@@ -230,6 +230,8 @@ export const tables: TableDef[] = [
       { key: "governorate", type: "varchar", size: 60 },
       { key: "message", type: "text" },
       { key: "status", type: "varchar", size: 16, default: "new" },
+      { key: "replyText", type: "text" },
+      { key: "repliedAt", type: "datetime" },
     ],
     indexes: [],
   },
