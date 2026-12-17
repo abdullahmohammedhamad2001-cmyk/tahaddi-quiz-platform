@@ -25,6 +25,12 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/**
+ * The logo for emails: a 200px PNG kept in Appwrite Storage with public read,
+ * so mail apps load it straight from Appwrite (the site address failed in Gmail).
+ */
+const EMAIL_LOGO_URL = `${process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1"}/storage/buckets/${process.env.APPWRITE_BUCKET_ID || "tahaddi-files"}/files/email-logo/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "6b01e99c0025af552bc9"}`;
+
 /** A plain right-to-left email body in the platform's colours. */
 export function emailHtml(title: string, body: string) {
   const paragraphs = escapeHtml(body)
@@ -34,7 +40,7 @@ export function emailHtml(title: string, body: string) {
   return `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;background:#0b1026;padding:24px;color:#ffffff">
   <div style="max-width:560px;margin:0 auto;background:#121a3d;border-radius:16px;padding:28px;border:1px solid #f5b70033">
     <div style="text-align:center;margin:0 0 20px">
-      <img src="${SITE.url}/assets/img/logo.png" width="96" height="96" alt="${escapeHtml(SITE.name)}" style="display:inline-block;width:96px;height:96px;border-radius:20px;border:2px solid #f5b700">
+      <img src="${EMAIL_LOGO_URL}" width="96" height="96" alt="${escapeHtml(SITE.name)}" style="display:inline-block;width:96px;height:96px;border-radius:20px;border:2px solid #f5b700">
     </div>
     <h1 style="margin:0 0 18px;color:#f5b700;font-size:24px">${escapeHtml(title)}</h1>
     ${paragraphs}
