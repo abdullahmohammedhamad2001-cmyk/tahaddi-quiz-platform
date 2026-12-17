@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import type { ActionState } from "@/lib/types";
+import type { Participant } from "@/lib/participants";
+import { ParticipantList, ParticipantsEditor } from "./participants-editor";
 
 export function SectionCard({
   section,
@@ -13,12 +15,13 @@ export function SectionCard({
   logo,
   canEdit,
 }: {
-  section: { id: string; displayName: string; color: string; letter: string; logoSource: string | null; hasLogo: boolean };
+  section: { id: string; displayName: string; color: string; letter: string; logoSource: string | null; hasLogo: boolean; participants: Participant[] };
   gradeName: string;
   logo: React.ReactNode;
   canEdit: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const [editingPeople, setEditingPeople] = useState(false);
   const [editState, editAction] = useActionState<ActionState, FormData>(updateSection, {});
   const [replaceState, replaceAction] = useActionState<ActionState, FormData>(replaceSectionLogo, {});
 
@@ -30,6 +33,20 @@ export function SectionCard({
         <p className="text-xs text-white/50">
           {gradeName} · {section.hasLogo ? (section.logoSource === "manual" ? "شعار مرفوع يدوياً" : "شعار مولّد") : "بدون شعار محفوظ بعد"}
         </p>
+      </div>
+
+      <div className="grid gap-2 rounded-xl bg-black/15 p-3">
+        <p className="text-center text-sm font-bold text-gold">المشاركون ({section.participants.length})</p>
+        {editingPeople && canEdit ? (
+          <ParticipantsEditor sectionId={section.id} initial={section.participants} />
+        ) : (
+          <ParticipantList list={section.participants} />
+        )}
+        {canEdit && (
+          <button type="button" className="text-xs text-white/60 hover:text-gold" onClick={() => setEditingPeople((v) => !v)}>
+            {editingPeople ? "إغلاق" : section.participants.length ? "تعديل المشاركين" : "+ أضف المشاركين"}
+          </button>
+        )}
       </div>
 
       <Link href={`/dashboard/sections/history?id=${section.id}`} className="text-center text-sm text-gold hover:underline">

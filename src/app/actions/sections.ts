@@ -10,6 +10,7 @@ import { getSchoolContext } from "@/lib/auth";
 import { arabicError } from "@/lib/errors";
 import { fieldErrors, readImageFile, sectionSchema, sectionUpdateSchema } from "@/lib/validation";
 import type { ActionState, Grade, Section } from "@/lib/types";
+import { cleanParticipants, MAX_PARTICIPANTS } from "@/lib/participants";
 
 async function adminContext() {
   const ctx = await getSchoolContext();
@@ -168,4 +169,34 @@ export async function deleteSection(sectionId: string): Promise<ActionState> {
   }
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: "تم حذف الشعبة" };
+}
+
+/** Saves the list of students who play for a section (names and boy/girl). */
+export async function saveParticipants(_: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await adminContext();
+  if (!ctx) return { error: "تعديل المشاركين لمدير المدرسة فقط" };
+  const sectionId = String(formData.get("sectionId") || "");
+  let list;
+  try {
+    list = cleanParticipants(JSON.parse(String(formData.get("participants") || "[]")));
+  } catch {
+    return { error: "تعذر قراءة الأسماء" };
+  }
+  if (list.length > MAX_PARTICIPANTS) return { error: `الحد الأعلى ${MAX_PARTICIPANTS} مشاركاً` };
+
+  const { db } = await createAdminClient();
+  try {
+    const section = await getOwnSection(sectionId, ctx.school.$id);
+    await db.updateRow({
+      databaseId: DATABASE_ID,
+      tableId: TABLES.sections,
+      rowId: section.$id,
+      data: { participants: JSON.stringify(list) },
+    });
+  } catch (e) {
+    return { error: arabicError(e, "تعذر حفظ المشاركين") };
+  }
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/");
+  return { ok: true, message: list.length ? `تم حفظ ${list.length} مشاركين` : "تم مسح قائمة المشاركين" };
 }

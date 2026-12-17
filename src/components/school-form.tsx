@@ -15,6 +15,7 @@ type Defaults = {
   colorPrimary?: string | null;
   colorSecondary?: string | null;
   logoUrl?: string | null;
+  showPublicNames?: boolean | null;
 };
 
 export function SchoolForm({ mode, defaults = {} }: { mode: "create" | "update"; defaults?: Defaults }) {
@@ -61,6 +62,13 @@ export function SchoolForm({ mode, defaults = {} }: { mode: "create" | "update";
             <span dir="ltr" className="font-mono text-sm text-white/60">{secondary.toUpperCase()}</span>
           </div>
         </Field>
+        <label className="sm:col-span-2 flex items-start gap-3 rounded-xl bg-white/5 p-3 text-sm">
+          <input type="checkbox" name="showPublicNames" defaultChecked={defaults.showPublicNames !== false} className="mt-1 h-4 w-4 accent-[#f5b700]" />
+          <span>
+            اعرض أسماء الطلاب الفائزين في لوحة الصدارة بالصفحة العامة
+            <span className="block text-xs text-white/55">إذا ألغيتها، يظهر اسم المدرسة والشعبة فقط بدون أسماء الطلاب.</span>
+          </span>
+        </label>
         <div className="sm:col-span-2 flex flex-col gap-3">
           <FormMessage state={state} />
           <div>

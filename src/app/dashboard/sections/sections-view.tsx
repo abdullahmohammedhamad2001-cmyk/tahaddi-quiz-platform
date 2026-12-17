@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { SectionLogo } from "@/components/section-logo";
 import type { Grade, Section } from "@/lib/types";
+import { parseParticipants } from "@/lib/participants";
 import { SectionForm } from "./section-form";
 import { SectionCard } from "./section-card";
 
@@ -22,7 +23,7 @@ export function SectionsView({
 
   return (
     <div className="rise">
-      <PageHeader title="الشعب وشعاراتها" subtitle="كل شعبة تأخذ درعاً بلونها وحرفها واسم صفها. تقدر تعيد توليده أو ترفع شعاراً خاصاً." />
+      <PageHeader title="الشعب وشعاراتها" subtitle="كل شعبة تأخذ درعاً بلونها وحرفها واسم صفها، ولكل شعبة قائمة بأسماء طلابها المشاركين." />
 
       {grades.length === 0 ? (
         <EmptyState title="أضف صفاً أولاً">
@@ -64,6 +65,7 @@ export function SectionsView({
                   letter: s.letter,
                   logoSource: s.logoSource,
                   hasLogo: Boolean(s.logoFileId),
+                  participants: parseParticipants(s.participants),
                 }}
                 logo={<SectionLogo section={s} gradeName={gradeName.get(s.gradeId) ?? ""} />}
               />

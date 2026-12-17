@@ -49,6 +49,8 @@ export const tables: TableDef[] = [
       { key: "colorSecondary", type: "varchar", size: 7, default: "#F5B700" },
       { key: "teamId", type: "varchar", size: ID, required: true },
       { key: "createdBy", type: "varchar", size: ID },
+      // show the names of winning students on the public landing page
+      { key: "showPublicNames", type: "boolean", default: true },
     ],
     indexes: [
       { key: "uniq_team", type: "unique", columns: ["teamId"] },
@@ -83,6 +85,8 @@ export const tables: TableDef[] = [
       { key: "color", type: "varchar", size: 7, required: true },
       { key: "logoFileId", type: "varchar", size: ID },
       { key: "logoSource", type: "enum", elements: ["generated", "manual"] },
+      // JSON list of the students who play for this section: [{ name, gender: "boy" | "girl" }]
+      { key: "participants", type: "text" },
     ],
     indexes: [
       { key: "idx_school", type: "key", columns: ["schoolId"] },

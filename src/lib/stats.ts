@@ -136,3 +136,31 @@ export function competitionReport(c: Competition, questions: FullQuestion[], eve
   const played = [...byQuestion.values()].filter((q) => !q.tieBreaker || q.answers.length || q.lifelines.length);
   return { teams, questions: played, rounds };
 }
+
+export type GradeBoard = { grade: Grade; rows: Standing[]; leader: Standing | null };
+
+/**
+ * One table per grade, every section of that grade in it (played or not),
+ * best first: the "classico" between the sections of one grade.
+ */
+export function gradeBoards(stats: SectionStat[], sections: Section[], grades: Grade[]): GradeBoard[] {
+  const statOf = new Map(stats.map((s) => [s.sectionId, s]));
+  return grades
+    .map((grade) => {
+      const rows: Standing[] = sections
+        .filter((s) => s.gradeId === grade.$id)
+        .map((section) => {
+          const st = statOf.get(section.$id);
+          const played = st?.played ?? 0;
+          const wins = st?.wins ?? 0;
+          const losses = st?.losses ?? 0;
+          return { section, gradeName: grade.name, points: st?.totalPoints ?? 0, wins, losses, draws: Math.max(0, played - wins - losses), played, rate: winRate(wins, played) };
+        })
+        .sort((a, b) => b.points - a.points || b.wins - a.wins || b.rate - a.rate || a.section.letter.localeCompare(b.section.letter, "ar"));
+      const top = rows[0];
+      // a leader needs at least one game and must not be tied on points with the next one
+      const leader = top && top.played > 0 && (!rows[1] || rows[1].points < top.points || rows[1].wins < top.wins) ? top : null;
+      return { grade, rows, leader };
+    })
+    .filter((b) => b.rows.length > 0);
+}

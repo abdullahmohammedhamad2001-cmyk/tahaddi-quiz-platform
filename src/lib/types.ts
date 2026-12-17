@@ -13,6 +13,8 @@ export type School = Models.Row & {
   colorSecondary: string | null;
   teamId: string;
   createdBy: string | null;
+  /** null or missing counts as true */
+  showPublicNames?: boolean | null;
 };
 
 export type Grade = Models.Row & {
@@ -30,6 +32,8 @@ export type Section = Models.Row & {
   color: string;
   logoFileId: string | null;
   logoSource: "generated" | "manual" | null;
+  /** JSON list, read it with parseParticipants() */
+  participants?: string | null;
 };
 
 export type ActionState = {

@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui";
 import { SchoolForm } from "@/components/school-form";
 import { SectionLogo } from "@/components/section-logo";
 import type { CurrentUser, Grade, School, Section } from "@/lib/types";
+import type { GradeBoard } from "@/lib/stats";
+import { GradeBoards } from "@/components/leaderboard/grade-boards";
 
 export function HomeView({
   user,
@@ -11,6 +13,7 @@ export function HomeView({
   grades,
   sections,
   teacherCount,
+  boards = [],
 }: {
   user: CurrentUser;
   school: School | null;
@@ -18,6 +21,7 @@ export function HomeView({
   grades: Grade[];
   sections: Section[];
   teacherCount: number;
+  boards?: GradeBoard[];
 }) {
   if (!school) {
     return (
@@ -68,6 +72,16 @@ export function HomeView({
             ))}
           </ol>
         </div>
+      )}
+
+      {boards.length > 0 && (
+        <section className="mt-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <h2 className="font-display text-3xl">صدارة الشعب في كل صف</h2>
+            <Link href="/dashboard/leaderboard" className="text-sm text-gold hover:underline">الترتيب الكامل</Link>
+          </div>
+          <GradeBoards boards={boards} />
+        </section>
       )}
 
       {sections.length > 0 && (

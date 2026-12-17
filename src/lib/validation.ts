@@ -81,6 +81,8 @@ export const schoolSchema = z.object({
     .transform((v) => (v ? v : null)),
   colorPrimary: hexColor,
   colorSecondary: hexColor,
+  // a checkbox: present = "on", missing = off
+  showPublicNames: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
 });
 
 export const demoRequestSchema = z.object({

@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import { getSchoolContext } from "@/lib/auth";
 import { listGrades, listMembers, listSections } from "@/lib/data";
+import { listSectionStats } from "@/lib/competition/server";
+import { gradeBoards } from "@/lib/stats";
 import { HomeView } from "./home-view";
 
 export const metadata: Metadata = { title: "لوحة المدرسة" };
 
 export default async function DashboardHome() {
   const { user, school, isSchoolAdmin } = await getSchoolContext();
-  if (!school) return <HomeView user={user} school={null} isSchoolAdmin={isSchoolAdmin} grades={[]} sections={[]} teacherCount={0} />;
+  if (!school) return <HomeView user={user} school={null} isSchoolAdmin={isSchoolAdmin} grades={[]} sections={[]} teacherCount={0} boards={[]} />;
 
-  const [grades, sections, members] = await Promise.all([
+  const [grades, sections, members, stats] = await Promise.all([
     listGrades(school.$id),
     listSections(school.$id),
     listMembers(school.teamId),
+    listSectionStats(school.$id).catch(() => []),
   ]);
   const teacherCount = members.filter((m) => m.roles.includes("teacher")).length;
-  return <HomeView user={user} school={school} isSchoolAdmin={isSchoolAdmin} grades={grades} sections={sections} teacherCount={teacherCount} />;
+  return <HomeView user={user} school={school} isSchoolAdmin={isSchoolAdmin} grades={grades} sections={sections} teacherCount={teacherCount} boards={gradeBoards(stats, sections, grades)} />;
 }

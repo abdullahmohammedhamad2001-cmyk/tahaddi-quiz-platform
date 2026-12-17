@@ -126,3 +126,40 @@ body {
   html, body { background: #fff !important; color: #000 !important; }
   body::before, body::after { display: none !important; }
 }
+
+/* gold animated frame for leaderboard cards */
+@property --frame-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.champion-frame {
+  position: relative;
+  border-radius: 1.4rem;
+  padding: 2px;
+  background: conic-gradient(from var(--frame-angle), rgb(245 183 0 / 0.15), var(--color-gold-2), rgb(245 183 0 / 0.15) 35%, rgb(245 183 0 / 0.15) 65%, var(--color-gold) 85%, rgb(245 183 0 / 0.15));
+  animation: frame-spin 6s linear infinite, rise 0.6s ease both;
+  box-shadow: 0 18px 50px -24px rgb(245 183 0 / 0.55);
+}
+.champion-first {
+  box-shadow: 0 0 0 1px rgb(245 183 0 / 0.4), 0 24px 70px -20px rgb(245 183 0 / 0.75);
+}
+.champion-inner {
+  position: relative;
+  height: 100%;
+  border-radius: calc(1.4rem - 2px);
+  background: linear-gradient(160deg, var(--color-navy-3), var(--color-navy) 70%);
+}
+@keyframes frame-spin {
+  to { --frame-angle: 360deg; }
+}
+.crown-bounce { animation: crown-bounce 1.8s ease-in-out infinite; }
+@keyframes crown-bounce {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-5px) rotate(8deg); }
+}
+.champion-float { animation: champion-float 3.2s ease-in-out infinite; }
+@keyframes champion-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}

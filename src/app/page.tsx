@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Champions } from "@/components/landing/champions";
 import { ContactForm } from "@/components/landing/contact-form";
 import { IntroVideo } from "@/components/landing/intro-video";
 import { ScrollLink } from "@/components/landing/scroll-link";
 import { SocialIcons } from "@/components/landing/social-icons";
+import { getPublicChampions } from "@/lib/public-board";
 import { SITE } from "@/lib/site";
 
+// the leaderboard is read on every visit
+export const dynamic = "force-dynamic";
+
 const NAV = [
+  { to: "champions", label: "الصدارة" },
   { to: "features", label: "المزايا" },
   { to: "how", label: "كيف تعمل" },
   { to: "video", label: "الفيديو" },
@@ -49,7 +55,8 @@ const PLANS: { name: string; text: string; points: string[]; price?: string; fea
   { name: "مجموعة مدارس", text: "لعدة مدارس أو مديرية، مع ترتيب على مستوى الجميع.", points: ["عدة مدارس", "ترتيب موحّد", "دعم وتدريب"] },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const champions = await getPublicChampions();
   return (
     <div className="min-h-screen bg-navy">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy/85 backdrop-blur">
@@ -98,6 +105,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <Champions list={champions} />
 
         <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
           <h2 className="text-center font-display text-4xl gold-text md:text-5xl">كل ما تحتاجه مسابقة المدرسة</h2>

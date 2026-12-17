@@ -5,6 +5,8 @@ import { SectionLogo } from "@/components/section-logo";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { SORT_LABELS, type SortKey, type Standing } from "@/lib/stats";
 import type { Grade } from "@/lib/types";
+import type { GradeBoard } from "@/lib/stats";
+import { GradeBoards } from "@/components/leaderboard/grade-boards";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -74,7 +76,7 @@ export function StandingsTable({ rows, showSchool }: { rows: (Standing & { schoo
   );
 }
 
-export function LeaderboardView({ rows, grades, gradeId, sort }: { rows: Standing[]; grades: Grade[]; gradeId: string | null; sort: SortKey }) {
+export function LeaderboardView({ rows, boards = [], grades, gradeId, sort }: { rows: Standing[]; boards?: GradeBoard[]; grades: Grade[]; gradeId: string | null; sort: SortKey }) {
   const href = (g: string | null, s: SortKey) => {
     const q = new URLSearchParams();
     if (g) q.set("grade", g);
@@ -105,6 +107,13 @@ export function LeaderboardView({ rows, grades, gradeId, sort }: { rows: Standin
           ))}
         </div>
       </div>
+      {boards.length > 0 && (
+        <div className="mb-8">
+          <h2 className="mb-3 font-display text-2xl">صدارة كل صف</h2>
+          <GradeBoards boards={boards} />
+        </div>
+      )}
+      <h2 className="mb-3 font-display text-2xl">جدول الترتيب</h2>
       {rows.length === 0 ? (
         <EmptyState title="لا توجد نتائج بعد">يظهر الترتيب بعد أول مسابقة تنتهي{gradeId ? " في هذا الصف" : ""}.</EmptyState>
       ) : (
