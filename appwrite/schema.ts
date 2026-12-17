@@ -233,6 +233,20 @@ export const tables: TableDef[] = [
     ],
     indexes: [],
   },
+  {
+    // Sign-up email codes sent from the platform's own domain (Resend).
+    // One row per user (row id = user id). Server only: no permissions.
+    id: TABLES.emailCodes,
+    name: "أكواد تأكيد البريد",
+    permissions: [],
+    columns: [
+      { key: "hash", type: "varchar", size: 64, required: true },
+      { key: "expiresAt", type: "datetime", required: true },
+      { key: "sentAt", type: "datetime", required: true },
+      { key: "attempts", type: "integer", min: 0, max: 100, default: 0 },
+    ],
+    indexes: [],
+  },
 ];
 
 export type BucketDef = {

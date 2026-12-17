@@ -12,6 +12,7 @@ export const TABLES = {
   competitionEvents: "competition_events",
   sectionStats: "section_stats",
   demoRequests: "demo_requests",
+  emailCodes: "email_codes",
 } as const;
 
 /**

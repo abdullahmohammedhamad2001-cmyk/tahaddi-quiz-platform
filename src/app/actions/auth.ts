@@ -12,6 +12,7 @@ import {
 } from "@/lib/appwrite/server";
 import { arabicError } from "@/lib/errors";
 import { phoneEmail, type Identifier } from "@/lib/identity";
+import { checkEmailCode, EmailCodeError, sendEmailCode } from "@/lib/email-code";
 import { sendWelcome } from "@/lib/notify";
 import { googleLoginEnabled, requestOrigin } from "@/lib/origin";
 import { emailCodeSchema, fieldErrors, loginSchema, registerSchema } from "@/lib/validation";
@@ -50,16 +51,22 @@ export async function register(_: ActionState, formData: FormData): Promise<Acti
   try {
     // The server SDK is the one that can set both email and phone on a new account.
     const { users } = await createAdminClient();
-    await users.create({ userId: ID.unique(), email, phone, password, name });
+    const user = await users.create({ userId: ID.unique(), email, phone, password, name });
     const secret = await startSession(email, password);
-    // A 6-digit code goes to the email; the dashboard waits until it is entered.
-    await createClientForSecret(secret)
-      .account.createEmailVerificationOTP()
-      .catch(() => undefined); // the code page offers "send again"
+    // A 6-digit code goes to the email (from the platform's own domain when the
+    // email provider is set up); the dashboard waits until it is entered.
+    await sendCode(user.$id, secret).catch(() => undefined); // the code page offers "send again"
   } catch (e) {
     return { error: arabicError(e) };
   }
   redirect("/verify-email");
+}
+
+/** Our own code through Resend when possible, otherwise Appwrite's code email. */
+async function sendCode(userId: string, secret?: string): Promise<void> {
+  if (await sendEmailCode(userId)) return;
+  const account = secret ? createClientForSecret(secret).account : (await createSessionClient())?.account;
+  await account?.createEmailVerificationOTP();
 }
 
 /** Confirms the email with the 6-digit code, then sends the welcome email once. */
@@ -70,9 +77,12 @@ export async function verifyEmail(_: ActionState, formData: FormData): Promise<A
   if (!session) redirect("/login");
   try {
     const me = await session.account.get();
-    await session.account.updateEmailVerificationOTP({ userId: me.$id, secret: parsed.data.code });
+    if ((await checkEmailCode(me.$id, parsed.data.code)) === "none") {
+      await session.account.updateEmailVerificationOTP({ userId: me.$id, secret: parsed.data.code });
+    }
     await sendWelcome(me.$id, await requestOrigin());
   } catch (e) {
+    if (e instanceof EmailCodeError) return { error: e.message };
     return { error: arabicError(e) };
   }
   redirect("/dashboard");
@@ -81,9 +91,12 @@ export async function verifyEmail(_: ActionState, formData: FormData): Promise<A
 export async function resendEmailCode(): Promise<ActionState> {
   const session = await createSessionClient();
   if (!session) redirect("/login");
+  const me = await session.account.get();
+  if (me.emailVerification) redirect("/dashboard");
   try {
-    await session.account.createEmailVerificationOTP();
+    await sendCode(me.$id);
   } catch (e) {
+    if (e instanceof EmailCodeError) return { error: e.message };
     if (e instanceof AppwriteException && e.type === "user_email_already_verified") redirect("/dashboard");
     return { error: arabicError(e) };
   }
