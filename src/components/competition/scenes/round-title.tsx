@@ -6,10 +6,18 @@ import { TypeIn, useTimeline, type SceneProps } from "./shared";
 
 const SLICES = 6;
 
-export function RoundTitle({ title, kicker, footer, onCue, onComplete }: SceneProps & { title: string; kicker?: string; footer?: string }) {
+export function RoundTitle({
+  title,
+  kicker,
+  footer,
+  voice = "round",
+  onCue,
+  onComplete,
+}: SceneProps & { title: string; kicker?: string; footer?: string; voice?: "round" | "tiebreak" }) {
   const reduce = useReducedMotion();
   useTimeline([
     [0, () => onCue?.("round")],
+    [350, () => onCue?.(`say:${voice}`)],
     [1800, () => onComplete?.()],
   ]);
   return (

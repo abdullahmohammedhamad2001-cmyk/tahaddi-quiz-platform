@@ -11,7 +11,7 @@ import { useLiveCompetition } from "@/lib/competition/use-live";
 
 export function DisplayView({ info, initial, serverNow: initialNow }: { info: StageInfo; initial: LiveRow; serverNow: number }) {
   const { row, serverNow, connection } = useLiveCompetition(initial, initialNow);
-  const { onCue, muted, unlocked } = useShowAudio(row);
+  const { onCue, muted, unlocked, voiceOn } = useShowAudio(row);
   const [idle, setIdle] = useState(false);
   const [silent, setSilent] = useState(false);
 
@@ -33,6 +33,10 @@ export function DisplayView({ info, initial, serverNow: initialNow }: { info: St
       if (e.key === "m" || e.key === "M" || e.key === "ة") {
         const a = getAudio();
         a?.setMuted(!a.isMuted);
+      }
+      if (e.key === "v" || e.key === "V" || e.key === "ر") {
+        const a = getAudio();
+        a?.setVoiceOn(!a.isVoiceOn);
       }
     };
     addEventListener("keydown", onKey);
@@ -79,6 +83,11 @@ export function DisplayView({ info, initial, serverNow: initialNow }: { info: St
               🔈 تشغيل الصوت
             </button>
           )
+        )}
+        {unlocked && (
+          <button type="button" className="btn btn-ghost text-sm" onClick={() => getAudio()?.setVoiceOn(!voiceOn)}>
+            {voiceOn ? "🎙️ إيقاف التعليق (V)" : "🎙️ تشغيل التعليق (V)"}
+          </button>
         )}
         <span
           title={connection === "live" ? "متصل مباشرة" : "تحديث دوري"}

@@ -10,7 +10,7 @@ import { parseLive, type LiveState } from "@/lib/competition/engine";
 import type { LiveRow } from "@/lib/competition/live";
 import { useTicker } from "@/lib/competition/use-live";
 import { asset } from "@/lib/asset";
-import type { SfxCue } from "@/lib/audio/cues";
+import type { Cue } from "@/lib/audio/cues";
 import type { Team } from "@/lib/types";
 import { CHALLENGE_INTRO_MS, ChallengeIntro } from "./scenes/challenge-intro";
 import { Leaderboard } from "./scenes/leaderboard";
@@ -57,7 +57,7 @@ function ScoreBar({ info, row, live, delayCount }: { info: StageInfo; row: LiveR
 }
 
 /** Shows the challenge intro once, only while the question is fresh (not after a reload mid-question). */
-function ChallengeGate({ live, now, onCue }: { live: LiveState; now: number; onCue?: (c: SfxCue) => void }) {
+function ChallengeGate({ live, now, onCue }: { live: LiveState; now: number; onCue?: (c: Cue) => void }) {
   const t = live.timer;
   const [show, setShow] = useState(() => !t || (t.remainingMs === t.durationMs && now - t.at < CHALLENGE_INTRO_MS));
   return <AnimatePresence>{show && <ChallengeIntro onCue={onCue} onComplete={() => setShow(false)} />}</AnimatePresence>;
@@ -69,7 +69,7 @@ type StageProps = {
   serverNow: () => number;
   className?: string;
   /** receives sound cues; leave out for a silent stage (the host preview) */
-  onCue?: (cue: SfxCue) => void;
+  onCue?: (cue: Cue) => void;
   /** no confetti (the small preview) */
   quiet?: boolean;
 };
@@ -92,7 +92,7 @@ export function Stage({ info, row, serverNow, className = "", onCue, quiet = fal
   } else if (row.phase === "round_title" && live) {
     key = `round-${live.round}-${live.tieBreaker}`;
     body = live.tieBreaker ? (
-      <RoundTitle title="سؤال الحسم" kicker="تعادل!" footer="أول فريق يجيب إجابة صحيحة يفوز" onCue={onCue} />
+      <RoundTitle title="سؤال الحسم" kicker="تعادل!" footer="أول فريق يجيب إجابة صحيحة يفوز" voice="tiebreak" onCue={onCue} />
     ) : (
       <RoundTitle title={`الجولة ${live.round}`} kicker={`من ${live.rounds} جولات`} footer={`${teamName(info.teamA)} ${row.scoreA} · ${row.scoreB} ${teamName(info.teamB)}`} onCue={onCue} />
     );

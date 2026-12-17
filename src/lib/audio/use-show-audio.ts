@@ -1,20 +1,21 @@
 "use client";
 // Sound for the projector window: picks the music for each phase, lowers it
 // during questions, and lets the host screen mute the projector from another
-// window of the same browser.
+// window of the same browser, and turn the spoken commentary on or off.
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { LiveRow } from "@/lib/competition/live";
-import type { SfxCue } from "./cues";
+import type { Cue } from "./cues";
 import { getAudio } from "./manager";
 
-type AudioSnapshot = { muted: boolean; unlocked: boolean };
-const SERVER: AudioSnapshot = { muted: false, unlocked: false };
+type AudioSnapshot = { muted: boolean; unlocked: boolean; voiceOn: boolean };
+const SERVER: AudioSnapshot = { muted: false, unlocked: false, voiceOn: true };
 let last: AudioSnapshot = SERVER;
 
 function snapshot(): AudioSnapshot {
   const a = getAudio();
   if (!a) return SERVER;
-  if (last.muted !== a.isMuted || last.unlocked !== a.isUnlocked) last = { muted: a.isMuted, unlocked: a.isUnlocked };
+  if (last.muted !== a.isMuted || last.unlocked !== a.isUnlocked || last.voiceOn !== a.isVoiceOn)
+    last = { muted: a.isMuted, unlocked: a.isUnlocked, voiceOn: a.isVoiceOn };
   return last;
 }
 
@@ -24,11 +25,15 @@ export function useAudioState() {
 }
 
 const channelName = (competitionId: string) => `tahaddi-audio-${competitionId}`;
-type Msg = { type: "mute"; muted: boolean } | { type: "ask" } | { type: "state"; muted: boolean; unlocked: boolean };
+type Msg =
+  | { type: "mute"; muted: boolean }
+  | { type: "voice"; on: boolean }
+  | { type: "ask" }
+  | { type: "state"; muted: boolean; unlocked: boolean; voiceOn: boolean };
 
 /** Runs the projector's sound for one competition. Returns the cue player for the stage. */
 export function useShowAudio(row: LiveRow) {
-  const { muted, unlocked } = useAudioState();
+  const { muted, unlocked, voiceOn } = useAudioState();
   const phase = row.status === "draft" ? "draft" : row.phase;
   const paused = row.status === "paused";
 
@@ -59,27 +64,28 @@ export function useShowAudio(row: LiveRow) {
     const ch = new BroadcastChannel(channelName(row.$id));
     ch.onmessage = (e: MessageEvent<Msg>) => {
       if (e.data.type === "mute") getAudio()?.setMuted(e.data.muted);
+      if (e.data.type === "voice") getAudio()?.setVoiceOn(e.data.on);
       if (e.data.type === "ask") {
         const a = getAudio();
-        ch.postMessage({ type: "state", muted: !!a?.isMuted, unlocked: !!a?.isUnlocked } satisfies Msg);
+        ch.postMessage({ type: "state", muted: !!a?.isMuted, unlocked: !!a?.isUnlocked, voiceOn: a?.isVoiceOn ?? true } satisfies Msg);
       }
     };
-    ch.postMessage({ type: "state", muted, unlocked } satisfies Msg);
+    ch.postMessage({ type: "state", muted, unlocked, voiceOn } satisfies Msg);
     return () => ch.close();
-  }, [row.$id, muted, unlocked]);
+  }, [row.$id, muted, unlocked, voiceOn]);
 
-  const onCue = useCallback((cue: SfxCue) => getAudio()?.playSfx(cue), []);
-  return { onCue, muted, unlocked };
+  const onCue = useCallback((cue: Cue) => getAudio()?.play(cue), []);
+  return { onCue, muted, unlocked, voiceOn };
 }
 
-/** For the host screen: the projector's mute state, and a way to change it. */
+/** For the host screen: the projector's mute and commentary state, and a way to change them. */
 export function useRemoteMute(competitionId: string) {
-  const [state, setState] = useState({ muted: false, unlocked: false, seen: false });
+  const [state, setState] = useState({ muted: false, unlocked: false, voiceOn: true, seen: false });
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const ch = new BroadcastChannel(channelName(competitionId));
     ch.onmessage = (e: MessageEvent<Msg>) => {
-      if (e.data.type === "state") setState({ muted: e.data.muted, unlocked: e.data.unlocked, seen: true });
+      if (e.data.type === "state") setState({ muted: e.data.muted, unlocked: e.data.unlocked, voiceOn: e.data.voiceOn, seen: true });
     };
     ch.postMessage({ type: "ask" } satisfies Msg);
     return () => ch.close();
@@ -94,5 +100,15 @@ export function useRemoteMute(competitionId: string) {
     },
     [competitionId, setState],
   );
-  return { ...state, setMuted };
+  const setVoice = useCallback(
+    (on: boolean) => {
+      if (typeof BroadcastChannel === "undefined") return;
+      const ch = new BroadcastChannel(channelName(competitionId));
+      ch.postMessage({ type: "voice", on } satisfies Msg);
+      ch.close();
+      setState((s) => ({ ...s, voiceOn: on }));
+    },
+    [competitionId, setState],
+  );
+  return { ...state, setMuted, setVoice };
 }

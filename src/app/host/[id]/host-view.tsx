@@ -183,6 +183,16 @@ export function HostView({
             {sound.muted ? "🔇 الصوت مكتوم" : sound.unlocked ? "🔊 الصوت يعمل" : "🔈 الصوت لم يبدأ"}
           </button>
         )}
+        {sound.seen && (
+          <button
+            type="button"
+            className="btn btn-ghost text-sm"
+            title="المعلق الصوتي في شاشة العرض"
+            onClick={() => sound.setVoice(!sound.voiceOn)}
+          >
+            {sound.voiceOn ? "🎙️ التعليق الصوتي يعمل" : "🎙️ التعليق الصوتي مكتوم"}
+          </button>
+        )}
         {row.status !== "finished" && row.status !== "draft" && (
           <button type="button" className="btn btn-danger text-sm" onClick={() => setConfirmFinish(true)}>
             إنهاء المسابقة

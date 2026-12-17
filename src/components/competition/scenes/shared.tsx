@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { animate, motion, useMotionValue, useTransform, useReducedMotion } from "motion/react";
 import { SectionLogo } from "@/components/section-logo";
-import type { SfxCue } from "@/lib/audio/cues";
+import type { Cue } from "@/lib/audio/cues";
 import type { Section, Team } from "@/lib/types";
 
 export type StageInfo = {
@@ -18,7 +18,7 @@ export type StageInfo = {
 
 /** Every scene takes these: it announces sound cues and says when it is done. Scenes never play audio. */
 export type SceneProps = {
-  onCue?: (cue: SfxCue) => void;
+  onCue?: (cue: Cue) => void;
   onComplete?: () => void;
 };
 

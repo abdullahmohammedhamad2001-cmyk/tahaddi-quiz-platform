@@ -10,6 +10,7 @@ export function Leaderboard({ info, title, scoreA, scoreB, onCue, onComplete }: 
   const [sorted, setSorted] = useState(false);
   useTimeline([
     [0, () => onCue?.("round")],
+    [450, () => onCue?.("say:scores")],
     [800, () => setSorted(true)],
     [1500, () => scoreA !== scoreB && onCue?.("points")],
     [2200, () => onComplete?.()],
