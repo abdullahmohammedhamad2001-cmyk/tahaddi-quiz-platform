@@ -43,8 +43,8 @@ const STEPS = [
   { n: "٣", title: "ابدأ التحدي", text: "اختر الشعبتين، شغّل شاشة العرض، وأدر المسابقة من حاسوبك." },
 ];
 
-const PLANS = [
-  { name: "تجريبية", text: "مسابقة كاملة لتجربة المنصة في مدرستك.", points: ["شعبتان", "بنك الأسئلة", "شاشة العرض"] },
+const PLANS: { name: string; text: string; points: string[]; price?: string; featured?: boolean }[] = [
+  { name: "الفترة المجانية", text: "مسابقة كاملة لتجربة المنصة في مدرستك.", points: ["شعبتان", "بنك الأسئلة", "شاشة العرض"], price: "مجاناً" },
   { name: "مدرسة", text: "لكل صفوف المدرسة وشعبها طوال العام الدراسي.", points: ["شعب بلا حدود", "استيراد Excel", "التقارير والترتيب"], featured: true },
   { name: "مجموعة مدارس", text: "لعدة مدارس أو مديرية، مع ترتيب على مستوى الجميع.", points: ["عدة مدارس", "ترتيب موحّد", "دعم وتدريب"] },
 ];
@@ -137,13 +137,13 @@ export default function Home() {
         <section id="pricing" className="scroll-mt-20 border-y border-white/10 bg-white/[.03] py-20">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-center font-display text-4xl gold-text md:text-5xl">الأسعار</h2>
-            <p className="mt-3 text-center text-white/65">الأسعار تُعلن قريباً. اطلب عرضاً تجريبياً ونرسل لك ما يناسب مدرستك.</p>
+            <p className="mt-3 text-center text-white/65">ابدأ بالفترة المجانية وجرّب المنصة في مدرستك، أو اطلب عرضاً تجريبياً ونرسل لك ما يناسب مدرستك.</p>
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {PLANS.map((p) => (
                 <div key={p.name} className={`glass flex flex-col gap-4 p-7 ${p.featured ? "border-gold/60 ring-1 ring-gold/40" : ""}`}>
                   <h3 className="text-2xl font-bold text-gold">{p.name}</h3>
                   <p className="text-white/70">{p.text}</p>
-                  <p className="font-display text-3xl text-white/90">قريباً</p>
+                  {p.price && <p className="font-display text-3xl text-white/90">{p.price}</p>}
                   <ul className="flex flex-col gap-1.5 text-sm text-white/75">
                     {p.points.map((x) => (
                       <li key={x}>✓ {x}</li>
