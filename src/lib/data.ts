@@ -1,6 +1,6 @@
 import "server-only";
 import { Query } from "node-appwrite";
-import { createSessionClient } from "./appwrite/server";
+import { createAdminClient, createSessionClient } from "./appwrite/server";
 import { DATABASE_ID, TABLES } from "./appwrite/ids";
 import { QUESTIONS_PER_PAGE } from "./constants";
 import type { QuestionFilters } from "./questions";
@@ -33,16 +33,35 @@ export async function listSections(schoolId: string) {
 
 
 export async function listMembers(teamId: string): Promise<Member[]> {
+  // The session call proves the caller belongs to this team. Appwrite hides
+  // other members' names and emails from a session, so fill them in with the
+  // admin client for exactly these members.
   const s = (await createSessionClient())!;
   const { memberships } = await s.teams.listMemberships({ teamId, queries: [Query.limit(200)] });
-  return memberships.map((m) => ({
-    membershipId: m.$id,
-    userId: m.userId,
-    name: m.userName,
-    email: m.userEmail,
-    roles: m.roles,
-    confirmed: m.confirm,
-  }));
+  const { users } = await createAdminClient();
+  return Promise.all(
+    memberships.map(async (m) => {
+      let name = m.userName;
+      let email = m.userEmail;
+      if (!name || !email) {
+        try {
+          const u = await users.get({ userId: m.userId });
+          name = name || u.name;
+          email = email || u.email;
+        } catch {
+          // keep what the membership gave
+        }
+      }
+      return {
+        membershipId: m.$id,
+        userId: m.userId,
+        name,
+        email,
+        roles: m.roles,
+        confirmed: m.confirm,
+      };
+    }),
+  );
 }
 
 export async function listSubjects() {
