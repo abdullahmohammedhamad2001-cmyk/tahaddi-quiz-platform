@@ -14,7 +14,7 @@ export function navItems(school: School | null, isSchoolAdmin: boolean, isSuperA
     );
     if (isSchoolAdmin) {
       items.push(
-        { href: "/dashboard/teachers", label: "المعلمون", icon: "👩‍🏫" },
+        { href: "/dashboard/teachers", label: "المعلمون والمدرسون", icon: "👩‍🏫" },
         { href: "/dashboard/school", label: "بيانات المدرسة", icon: "🏫" },
       );
     }

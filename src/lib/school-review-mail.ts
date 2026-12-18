@@ -51,7 +51,7 @@ export async function mailSchoolDecision(school: Pick<School, "name" | "createdB
     if (!user.email || isPhoneEmail(user.email)) return;
     const first = user.name?.split(" ")[0] || "";
     const body = approved
-      ? `وافقت إدارة ${SITE.name} على مدرستك «${school.name}».\n\nتقدر تدخل هسه وتضيف الصفوف والشعب والمعلمين وتبدأ المسابقات:\n${SITE.url}/dashboard`
+      ? `وافقت إدارة ${SITE.name} على مدرستك «${school.name}».\n\nتقدر تدخل هسه وتضيف الصفوف والشعب والمعلمين والمدرسين وتبدأ المسابقات:\n${SITE.url}/dashboard`
       : `نعتذر، إدارة ${SITE.name} ما وافقت على طلب مدرستك «${school.name}».\n\nإذا تعتقد أكو خطأ تواصل ويانا من الصفحة الرئيسية:\n${SITE.url}`;
     await sendDirectEmail(user.email, approved ? `تمت الموافقة على مدرستك، ${SITE.name}` : `بخصوص طلب مدرستك، ${SITE.name}`, emailHtml(`أهلاً ${first}`.trim(), body));
   } catch {

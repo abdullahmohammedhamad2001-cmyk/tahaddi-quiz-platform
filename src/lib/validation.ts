@@ -114,7 +114,7 @@ export const sectionUpdateSchema = z.object({
 });
 
 export const teacherSchema = z.object({
-  name: z.string().trim().min(2, { error: "اكتب اسم المعلم" }).max(128),
+  name: z.string().trim().min(2, { error: "اكتب اسم المعلم أو المدرس" }).max(128),
   identifier,
   password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل" }).max(256),
   role: z.enum(["teacher", "admin"], { error: "اختر الصلاحية" }),

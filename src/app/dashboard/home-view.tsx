@@ -5,6 +5,7 @@ import { SectionLogo } from "@/components/section-logo";
 import type { CurrentUser, Grade, School, Section } from "@/lib/types";
 import type { GradeBoard } from "@/lib/stats";
 import { GradeBoards } from "@/components/leaderboard/grade-boards";
+import { StaffCard } from "@/components/staff-card";
 
 export function HomeView({
   user,
@@ -13,6 +14,7 @@ export function HomeView({
   grades,
   sections,
   teacherCount,
+  staffNames = [],
   boards = [],
 }: {
   user: CurrentUser;
@@ -21,6 +23,7 @@ export function HomeView({
   grades: Grade[];
   sections: Section[];
   teacherCount: number;
+  staffNames?: string[];
   boards?: GradeBoard[];
 }) {
   if (!school) {
@@ -36,7 +39,7 @@ export function HomeView({
   const steps = [
     { done: grades.length > 0, label: "أضف الصفوف", href: "/dashboard/grades" },
     { done: sections.length > 0, label: "أضف الشعب وولّد شعاراتها", href: "/dashboard/sections" },
-    { done: teacherCount > 0, label: "أضف المعلمين", href: "/dashboard/teachers" },
+    { done: teacherCount > 0, label: "أضف المعلمين والمدرسين", href: "/dashboard/teachers" },
   ];
 
   return (
@@ -47,13 +50,17 @@ export function HomeView({
         {[
           { n: grades.length, label: "صف", href: "/dashboard/grades" },
           { n: sections.length, label: "شعبة", href: "/dashboard/sections" },
-          { n: teacherCount, label: "معلم", href: "/dashboard/teachers" },
+          { n: teacherCount, label: "معلم ومدرس", href: "/dashboard/teachers" },
         ].map((s) => (
           <Link key={s.label} href={s.href} className="glass light-sweep p-5 transition-transform hover:-translate-y-0.5">
             <p className="font-display text-5xl text-gold">{s.n}</p>
             <p className="text-white/70">{s.label}</p>
           </Link>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <StaffCard principal={school.principal} names={staffNames} />
       </div>
 
       {isSchoolAdmin && steps.some((s) => !s.done) && (

@@ -9,7 +9,7 @@ export function TeacherForm() {
   const [state, action] = useActionState<ActionState, FormData>(addTeacher, {});
   return (
     <form action={action} className="glass grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
-      <Field label="اسم المعلم" name="name" errors={state.fieldErrors}>
+      <Field label="اسم المعلم أو المدرس" name="name" errors={state.fieldErrors}>
         <input id="name" name="name" className="input" required />
       </Field>
       <Field label="البريد أو رقم الهاتف" name="identifier" errors={state.fieldErrors}>
@@ -20,7 +20,7 @@ export function TeacherForm() {
       </Field>
       <Field label="الصلاحية" name="role" errors={state.fieldErrors}>
         <select id="role" name="role" className="input" defaultValue="teacher">
-          <option value="teacher">معلم (أسئلة ومسابقات)</option>
+          <option value="teacher">معلم / مدرس (أسئلة ومسابقات)</option>
           <option value="admin">مدير مدرسة</option>
         </select>
       </Field>

@@ -13,7 +13,7 @@ export function RegisterForm({ google = false }: { google?: boolean }) {
     <div className="flex flex-col gap-3">
     <form action={action} className="glass flex flex-col gap-4 p-7">
       <h1 className="text-center font-display text-4xl gold-text">حساب جديد</h1>
-      <p className="-mt-2 text-center text-sm text-white/60">لمدير المدرسة. بعدها تسجّل مدرستك وتضيف المعلمين.</p>
+      <p className="-mt-2 text-center text-sm text-white/60">لمدير المدرسة. بعدها تسجّل مدرستك وتضيف المعلمين والمدرسين.</p>
       <Field label="الاسم الكامل" name="name" errors={state.fieldErrors}>
         <input id="name" name="name" autoComplete="name" className="input" required />
       </Field>

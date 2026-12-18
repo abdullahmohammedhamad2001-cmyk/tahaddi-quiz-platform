@@ -4,6 +4,7 @@ import { listGrades, listMembers, listSections } from "@/lib/data";
 import { listSectionStats } from "@/lib/competition/server";
 import { gradeBoards } from "@/lib/stats";
 import { HomeView } from "./home-view";
+import { displayContact } from "@/lib/identity";
 import { PendingView } from "./pending-view";
 
 export const metadata: Metadata = { title: "لوحة المدرسة" };
@@ -19,6 +20,7 @@ export default async function DashboardHome() {
     listMembers(school.teamId),
     listSectionStats(school.$id).catch(() => []),
   ]);
-  const teacherCount = members.filter((m) => m.roles.includes("teacher")).length;
-  return <HomeView user={user} school={school} isSchoolAdmin={isSchoolAdmin} grades={grades} sections={sections} teacherCount={teacherCount} boards={gradeBoards(stats, sections, grades)} />;
+  const staff = members.filter((m) => m.roles.includes("teacher"));
+  const teacherCount = staff.length;
+  return <HomeView user={user} school={school} isSchoolAdmin={isSchoolAdmin} grades={grades} sections={sections} teacherCount={teacherCount} staffNames={staff.map((m) => m.name || displayContact(m.email))} boards={gradeBoards(stats, sections, grades)} />;
 }

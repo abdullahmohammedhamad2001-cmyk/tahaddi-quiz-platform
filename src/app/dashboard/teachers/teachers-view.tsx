@@ -4,17 +4,20 @@ import { PageHeader } from "@/components/ui";
 import { displayContact } from "@/lib/identity";
 import type { Member } from "@/lib/types";
 import { TeacherForm } from "./teacher-form";
+import { StaffCard } from "@/components/staff-card";
 
 function roleLabel(roles: string[]) {
   if (roles.includes("owner")) return "مالك المدرسة";
   if (roles.includes("admin")) return "مدير مدرسة";
-  return "معلم";
+  return "معلم / مدرس";
 }
 
-export function TeachersView({ members, currentUserId }: { members: Member[]; currentUserId: string }) {
+export function TeachersView({ members, currentUserId, principal }: { members: Member[]; currentUserId: string; principal?: string | null }) {
+  const staff = members.filter((m) => m.roles.includes("teacher"));
   return (
     <div className="rise">
-      <PageHeader title="المعلمون" subtitle="أضف المعلم بكلمة مرور أولية وسلّمها له. يقدر يدخل فوراً ويغيّرها لاحقاً." />
+      <PageHeader title="المعلمون والمدرسون" subtitle="أضف المعلم أو المدرس بكلمة مرور أولية وسلّمها له. يقدر يدخل فوراً ويغيّرها لاحقاً." />
+      <StaffCard principal={principal} names={staff.map((m) => m.name || displayContact(m.email))} />
       <TeacherForm />
       <div className="glass mt-6 overflow-hidden">
         <table className="w-full text-right">

@@ -15,7 +15,7 @@ import type { ActionState } from "@/lib/types";
  */
 export async function addTeacher(_: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await getSchoolContext();
-  if (!ctx.school || !ctx.isSchoolAdmin) return { error: "إضافة المعلمين لمدير المدرسة فقط" };
+  if (!ctx.school || !ctx.isSchoolAdmin) return { error: "إضافة المعلمين والمدرسين لمدير المدرسة فقط" };
 
   const parsed = teacherSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };

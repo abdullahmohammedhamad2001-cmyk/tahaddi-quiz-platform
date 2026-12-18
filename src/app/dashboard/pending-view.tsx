@@ -22,7 +22,7 @@ export function PendingView({ user, school }: { user: CurrentUser; school: Schoo
           <>
             <h2 className="mb-3 text-2xl font-bold text-gold">طلبك قيد المراجعة</h2>
             <p className="leading-relaxed text-white/75">
-              استلمنا بيانات «{school.name}»، وإدارة المنصة تراجعها هسه. بعد الموافقة تكدر تضيف الصفوف والشعب والمعلمين وتبدأ المسابقات.
+              استلمنا بيانات «{school.name}»، وإدارة المنصة تراجعها هسه. بعد الموافقة تكدر تضيف الصفوف والشعب والمعلمين والمدرسين وتبدأ المسابقات.
             </p>
             <p className="mt-4 text-sm text-white/55">راح يوصلك بريد أول ما تتم الموافقة. تكدر تحدّث هاي الصفحة بأي وقت.</p>
           </>
