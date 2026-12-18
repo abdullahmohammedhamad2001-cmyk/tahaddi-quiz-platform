@@ -249,7 +249,7 @@ export function HostView({
                     <span className={`ms-auto font-display text-3xl ${left <= 5 ? "text-red-400" : "text-gold"}`}>{left}</span>
                   )}
                 </div>
-                <p className="mb-4 text-2xl font-bold leading-relaxed">{current.text}</p>
+                <p dir="auto" className="mb-4 text-2xl font-bold leading-relaxed">{current.text}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {current.options.map((o, i) => (
                     <div
@@ -257,7 +257,7 @@ export function HostView({
                       className={`rounded-xl border px-3 py-2 ${i === current.correctIndex ? "border-emerald-400 bg-emerald-500/20 font-bold" : "border-white/10 bg-white/5"} ${live.hidden.includes(i) ? "opacity-40 line-through" : ""}`}
                     >
                       <span className="me-2 text-gold">{OPTION_LETTERS[i]}</span>
-                      {o}
+                      <bdi>{o}</bdi>
                       {i === current.correctIndex && <span className="ms-2 text-xs text-emerald-200">✓ الصحيحة (لك فقط)</span>}
                     </div>
                   ))}
@@ -350,9 +350,9 @@ export function HostView({
                 return (
                   <li key={q.$id} className={`rounded-lg px-2 py-1 ${isNow ? "bg-gold/15 ring-1 ring-gold" : done ? "opacity-45" : ""}`}>
                     <span className="text-white/50">{q.round > settings.rounds ? "حسم" : `ج${q.round}`} · </span>
-                    {q.text}
+                    <bdi>{q.text}</bdi>
                     <span className="block text-xs text-emerald-300">
-                      {OPTION_LETTERS[q.correctIndex]}: {q.options[q.correctIndex]}
+                      {OPTION_LETTERS[q.correctIndex]}: <bdi>{q.options[q.correctIndex]}</bdi>
                     </span>
                   </li>
                 );

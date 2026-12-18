@@ -137,7 +137,7 @@ export function QuestionForm({
       )}
 
       <Field label="نص السؤال" name="text" errors={err}>
-        <textarea id="text" name="text" data-clear rows={3} className="input leading-relaxed" defaultValue={question?.text} placeholder="اكتب السؤال كما سيظهر على الشاشة" />
+        <textarea id="text" name="text" dir="auto" data-clear rows={3} className="input leading-relaxed" defaultValue={question?.text} placeholder="اكتب السؤال كما سيظهر على الشاشة" />
       </Field>
 
       <fieldset className="grid gap-2">
@@ -154,7 +154,7 @@ export function QuestionForm({
               >
                 {correct === i ? "✓" : letter}
               </button>
-              <input name={`option${i}`} data-clear className="input flex-1" defaultValue={question?.options[i]} placeholder={`الخيار ${letter}`} aria-label={`الخيار ${letter}`} />
+              <input name={`option${i}`} dir="auto" data-clear className="input flex-1" defaultValue={question?.options[i]} placeholder={`الخيار ${letter}`} aria-label={`الخيار ${letter}`} />
             </div>
           ))}
         </div>

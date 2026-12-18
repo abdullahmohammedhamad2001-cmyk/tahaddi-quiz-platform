@@ -120,9 +120,9 @@ export function ReportView({ competition: c, info, report }: { competition: Comp
                   <tr key={q.question.$id} className="break-inside-avoid">
                     <td className={`${cell} text-center text-white/60 print:text-gray-600`}>{q.tieBreaker ? "حسم" : `${q.n}`}</td>
                     <td className={cell}>
-                      <p>{q.question.text}</p>
+                      <p dir="auto">{q.question.text}</p>
                       <p className="text-xs text-emerald-300 print:text-green-700">
-                        {OPTION_LETTERS[q.question.correctIndex]}: {q.question.options[q.question.correctIndex]}
+                        {OPTION_LETTERS[q.question.correctIndex]}: <bdi>{q.question.options[q.question.correctIndex]}</bdi>
                       </p>
                     </td>
                     <td className={`${cell} text-center`}>{res("A")}</td>

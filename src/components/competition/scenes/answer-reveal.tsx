@@ -37,7 +37,7 @@ export function AnswerOption({ letter, text, index, enterDelay, hidden, shatter,
         <span className={`flex h-[3.4cqw] w-[3.4cqw] shrink-0 items-center justify-center rounded-full font-display text-[1.8cqw] transition-colors duration-500 ${isRight ? "bg-emerald-400 text-navy" : "bg-gold text-navy"}`}>
           {letter}
         </span>
-        <span className={hidden ? "line-through" : ""}>{text}</span>
+        <span dir="auto" className={hidden ? "line-through" : ""}>{text}</span>
       </div>
       {isRight && (
         <motion.div

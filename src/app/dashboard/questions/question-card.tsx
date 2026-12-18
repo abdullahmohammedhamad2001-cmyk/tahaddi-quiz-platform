@@ -36,7 +36,7 @@ export function QuestionCard({ q, subject, who }: { q: Question; subject?: Subje
       </div>
 
       <div className="mt-3 flex gap-4">
-        <p className="flex-1 text-lg font-semibold leading-relaxed">{q.text}</p>
+        <p dir="auto" className="flex-1 text-lg font-semibold leading-relaxed">{q.text}</p>
         {q.mediaFileId && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={fileUrl("question-media", q.mediaFileId)} alt="" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
@@ -52,7 +52,7 @@ export function QuestionCard({ q, subject, who }: { q: Question; subject?: Subje
             }`}
           >
             <span className="font-display text-lg">{OPTION_LETTERS[i]}</span>
-            <span className="flex-1">{o}</span>
+            <span dir="auto" className="flex-1">{o}</span>
             {i === q.correctIndex && <span aria-label="الإجابة الصحيحة">✓</span>}
           </li>
         ))}

@@ -41,9 +41,9 @@ export function CompetitionDetail({ competition: c, info, settings, questions }:
         {q.difficulty && <span>· {DIFFICULTY_LABELS[q.difficulty]}</span>}
         <span>· {secondsOf(q, settings)} ث · {pointsOf(q, settings)} نقطة</span>
       </div>
-      <p className="font-semibold">{q.text}</p>
+      <p dir="auto" className="font-semibold">{q.text}</p>
       <p className="mt-1 text-sm text-emerald-300">
-        {OPTION_LETTERS[q.correctIndex]}: {q.options[q.correctIndex]}
+        {OPTION_LETTERS[q.correctIndex]}: <bdi>{q.options[q.correctIndex]}</bdi>
       </p>
     </li>
   );

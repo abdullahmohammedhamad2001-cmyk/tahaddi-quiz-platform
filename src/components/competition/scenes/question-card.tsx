@@ -4,7 +4,7 @@
 // one, the four options slide in. The ring counts down and the last five
 // seconds pulse red. Judging and the answer reveal play on the same card.
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { CATEGORY_LABELS, OPTION_LETTERS, QUESTION_TYPE_LABELS } from "@/lib/constants";
 import { remainingMs, type LiveState } from "@/lib/competition/engine";
 import { fileUrl } from "@/lib/files";
@@ -114,12 +114,16 @@ export function QuestionCard({ info, live, now, revealed, onCue }: Props) {
               {live.challenge && <span className="rounded-full bg-red-500/20 px-[1cqw] py-[0.2cqw] font-bold text-red-300">سؤال التحدي × 2</span>}
               {live.tieBreaker && <span className="rounded-full bg-red-500/20 px-[1cqw] py-[0.2cqw] font-bold text-red-300">أول إجابة صحيحة تحسم</span>}
             </div>
-            <p className="text-[2.8cqw] font-bold leading-snug">
+            {/* dir="auto": English/French questions read left to right, Arabic right to left.
+                The space sits between the word boxes: inside an inline-block it would be dropped. */}
+            <p dir="auto" className="text-[2.8cqw] font-bold leading-snug">
               {words.map((w, i) => (
-                <motion.span key={i} className="inline-block" initial={{ opacity: 0, y: "1cqw" }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * wordDelay, duration: 0.3 }}>
-                  {w}
-                  {i < words.length - 1 ? " " : ""}
-                </motion.span>
+                <Fragment key={i}>
+                  <motion.span className="inline-block" initial={{ opacity: 0, y: "1cqw" }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * wordDelay, duration: 0.3 }}>
+                    {w}
+                  </motion.span>
+                  {i < words.length - 1 ? " " : null}
+                </Fragment>
               ))}
             </p>
           </div>
