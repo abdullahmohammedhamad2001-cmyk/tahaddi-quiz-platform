@@ -6,7 +6,7 @@ import { Query } from "node-appwrite";
 import { createAdminClient, isAppwriteConfigured } from "./appwrite/server";
 import { DATABASE_ID, TABLES } from "./appwrite/ids";
 import { parseParticipants, type Participant } from "./participants";
-import type { Grade, School, Section, SectionStat } from "./types";
+import { schoolApproved, type Grade, type School, type Section, type SectionStat } from "./types";
 
 export type PublicChampion = {
   key: string;
@@ -60,7 +60,7 @@ export async function getPublicChampions(): Promise<PublicChampion[]> {
       const sec = section.get(st.sectionId);
       const gr = grade.get(st.gradeId);
       const sc = school.get(st.schoolId);
-      if (!sec || !gr || !sc) return [];
+      if (!sec || !gr || !sc || !schoolApproved(sc)) return [];
       const namesHidden = sc.showPublicNames === false;
       return [
         {

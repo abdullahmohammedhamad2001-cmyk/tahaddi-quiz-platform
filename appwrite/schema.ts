@@ -51,6 +51,9 @@ export const tables: TableDef[] = [
       { key: "createdBy", type: "varchar", size: ID },
       // show the names of winning students on the public landing page
       { key: "showPublicNames", type: "boolean", default: true },
+      // platform review: new schools wait as "pending" until the superadmin approves them
+      { key: "status", type: "varchar", size: 16, default: "approved" },
+      { key: "reviewedAt", type: "varchar", size: 32 },
     ],
     indexes: [
       { key: "uniq_team", type: "unique", columns: ["teamId"] },

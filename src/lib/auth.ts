@@ -5,7 +5,7 @@ import { Query } from "node-appwrite";
 import { createSessionClient } from "./appwrite/server";
 import { isPhoneEmail } from "./identity";
 import { DATABASE_ID, SCHOOL_ROLES, SUPER_ADMIN_LABEL, TABLES } from "./appwrite/ids";
-import type { CurrentUser, School } from "./types";
+import { schoolApproved, type CurrentUser, type School } from "./types";
 
 /** The signed-in user, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -38,6 +38,8 @@ export type SchoolContext = {
   roles: string[];
   isSchoolAdmin: boolean;
   isTeacher: boolean;
+  /** A school still waiting for (or refused by) the platform review: its members can't use it yet. */
+  pendingSchool: School | null;
 };
 
 /**
@@ -65,15 +67,21 @@ export const getSchoolContext = cache(async (): Promise<SchoolContext> => {
     });
     const roles = memberships[0]?.roles ?? [];
     const isSchoolAdmin = roles.includes(SCHOOL_ROLES.admin) || roles.includes("owner");
+    // Until the platform owner approves it, the school counts as not there:
+    // every page and action that needs a school is closed to it.
+    if (!schoolApproved(school) && !user.isSuperAdmin) {
+      return { user, school: null, roles: [], isSchoolAdmin: false, isTeacher: false, pendingSchool: school };
+    }
     return {
       user,
       school,
       roles,
       isSchoolAdmin,
       isTeacher: isSchoolAdmin || roles.includes(SCHOOL_ROLES.teacher),
+      pendingSchool: null,
     };
   }
-  return { user, school: null, roles: [], isSchoolAdmin: false, isTeacher: false };
+  return { user, school: null, roles: [], isSchoolAdmin: false, isTeacher: false, pendingSchool: null };
 });
 
 export async function requireSchool() {

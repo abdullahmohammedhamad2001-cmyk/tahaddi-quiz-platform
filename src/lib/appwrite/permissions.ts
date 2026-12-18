@@ -17,6 +17,14 @@ export function schoolScopedPermissions(teamId: string) {
   ];
 }
 
+/**
+ * A school waiting for review: its team can only read the row, so nobody but
+ * the platform owner can change it (or its status) until it is approved.
+ */
+export function pendingSchoolPermissions(teamId: string) {
+  return [Permission.read(Role.team(teamId)), Permission.read(superAdmin), Permission.update(superAdmin), Permission.delete(superAdmin)];
+}
+
 /** Files (logos): the school's team and the platform owner can read. */
 export function schoolFilePermissions(teamId: string) {
   return [Permission.read(Role.team(teamId)), Permission.read(superAdmin)];

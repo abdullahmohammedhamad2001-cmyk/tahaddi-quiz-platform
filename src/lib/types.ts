@@ -15,7 +15,17 @@ export type School = Models.Row & {
   createdBy: string | null;
   /** null or missing counts as true */
   showPublicNames?: boolean | null;
+  /** platform review; null or missing counts as approved (schools from before the review) */
+  status?: SchoolStatus | null;
+  reviewedAt?: string | null;
 };
+
+export type SchoolStatus = "pending" | "approved" | "rejected";
+
+/** Schools from before the review have no status: they count as approved. */
+export function schoolApproved(s: Pick<School, "status">) {
+  return !s.status || s.status === "approved";
+}
 
 export type Grade = Models.Row & {
   schoolId: string;

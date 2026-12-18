@@ -4,11 +4,13 @@ import { listGrades, listMembers, listSections } from "@/lib/data";
 import { listSectionStats } from "@/lib/competition/server";
 import { gradeBoards } from "@/lib/stats";
 import { HomeView } from "./home-view";
+import { PendingView } from "./pending-view";
 
 export const metadata: Metadata = { title: "لوحة المدرسة" };
 
 export default async function DashboardHome() {
-  const { user, school, isSchoolAdmin } = await getSchoolContext();
+  const { user, school, isSchoolAdmin, pendingSchool } = await getSchoolContext();
+  if (pendingSchool) return <PendingView user={user} school={pendingSchool} />;
   if (!school) return <HomeView user={user} school={null} isSchoolAdmin={isSchoolAdmin} grades={[]} sections={[]} teacherCount={0} boards={[]} />;
 
   const [grades, sections, members, stats] = await Promise.all([
