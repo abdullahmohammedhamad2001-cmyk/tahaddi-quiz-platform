@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/appwrite/server";
 import { DATABASE_ID, TABLES } from "@/lib/appwrite/ids";
 import { AdminView } from "./admin-view";
-import type { DemoRequest, Grade, School, Section, SectionStat, Subject } from "@/lib/types";
+import type { Competition, DemoRequest, Grade, School, Section, SectionStat, Subject } from "@/lib/types";
+import type { AdminCompetitionRow } from "./competitions-manager";
 import { standings } from "@/lib/stats";
 
 export const metadata: Metadata = { title: "إدارة المنصة" };
@@ -44,7 +45,52 @@ export default async function AdminPage() {
     .then((r) => r.rows)
     .catch(() => [] as DemoRequest[]);
   const schoolName = new Map(schools.map((s) => [s.$id, s.name]));
+
+  // Competitions that started (drafts have no result yet), newest first.
+  const { rows: games } = await db.listRows<Competition>({
+    databaseId: DATABASE_ID,
+    tableId: TABLES.competitions,
+    queries: [
+      Query.notEqual("status", "draft"),
+      Query.orderDesc("$createdAt"),
+      Query.limit(500),
+      Query.select(["$id", "$createdAt", "name", "schoolId", "gradeId", "teamASectionId", "teamBSectionId", "scoreA", "scoreB", "status", "finishedAt", "startedAt"]),
+    ],
+  });
+  const gameSectionIds = [...new Set(games.flatMap((g) => [g.teamASectionId, g.teamBSectionId]))];
+  const gameGradeIds = [...new Set(games.map((g) => g.gradeId))];
+  const byChunks = async <T extends { $id: string }>(tableId: string, ids: string[]) => {
+    const out: T[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      const { rows } = await db.listRows<T & import("node-appwrite").Models.Row>({
+        databaseId: DATABASE_ID,
+        tableId,
+        queries: [Query.equal("$id", ids.slice(i, i + 100)), Query.limit(100)],
+      });
+      out.push(...rows);
+    }
+    return out;
+  };
+  const [gameSections, gameGrades] = await Promise.all([
+    byChunks<Section>(TABLES.sections, gameSectionIds),
+    byChunks<Grade>(TABLES.grades, gameGradeIds),
+  ]);
+  const sectionName = new Map(gameSections.map((s) => [s.$id, s.displayName || s.letter]));
+  const gradeName = new Map(gameGrades.map((g) => [g.$id, g.name]));
+  const competitionRows: AdminCompetitionRow[] = games.map((g) => ({
+    id: g.$id,
+    name: g.name,
+    schoolId: g.schoolId,
+    schoolName: schoolName.get(g.schoolId) ?? "—",
+    gradeName: gradeName.get(g.gradeId) ?? "—",
+    teamA: sectionName.get(g.teamASectionId) ?? "—",
+    teamB: sectionName.get(g.teamBSectionId) ?? "—",
+    scoreA: g.scoreA,
+    scoreB: g.scoreB,
+    status: g.status as AdminCompetitionRow["status"],
+    date: g.finishedAt || g.startedAt || g.$createdAt,
+  }));
   const platform = standings(stats, topSections, topGrades).map((r) => ({ ...r, schoolName: schoolName.get(r.section.schoolId) ?? "" }));
 
-  return <AdminView platform={platform} requests={requests} schools={schools} counts={{ schools: total, grades: grades.total, sections: sections.total, questions: questions.total }} subjects={subjects} />;
+  return <AdminView platform={platform} requests={requests} schools={schools} counts={{ schools: total, grades: grades.total, sections: sections.total, questions: questions.total }} subjects={subjects} competitions={competitionRows} />;
 }

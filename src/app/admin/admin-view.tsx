@@ -3,6 +3,7 @@ import type { DemoRequest, School, Subject } from "@/lib/types";
 import { SubjectsManager } from "./subjects-manager";
 import { DemoReply } from "./demo-reply";
 import { SchoolReviewButtons } from "./school-review";
+import { CompetitionsManager, type AdminCompetitionRow } from "./competitions-manager";
 import { schoolApproved } from "@/lib/types";
 import { StandingsTable } from "@/app/dashboard/leaderboard/leaderboard-view";
 import type { Standing } from "@/lib/stats";
@@ -15,12 +16,14 @@ export function AdminView({
   subjects,
   platform,
   requests,
+  competitions,
 }: {
   schools: School[];
   counts: { schools: number; grades: number; sections: number; questions: number };
   subjects: Subject[];
   platform: (Standing & { schoolName: string })[];
   requests: DemoRequest[];
+  competitions?: AdminCompetitionRow[];
 }) {
   const waiting = schools.filter((s) => s.status === "pending");
   return (
@@ -116,6 +119,7 @@ export function AdminView({
           <p className="glass p-5 text-white/60">لا توجد مسابقات منتهية بعد في أي مدرسة.</p>
         )}
       </section>
+      {competitions && <CompetitionsManager rows={competitions} schools={schools.map((s) => ({ id: s.$id, name: s.name }))} />}
       <section className="mt-8">
         <h2 className="mb-3 text-xl font-bold">طلبات العرض التجريبي</h2>
         {requests.length ? (
