@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 // The question on the projector: the card flips in, the words appear one by
-// one, the four options slide in. The ring counts down and the last five
+// one, the four options slide in. The ring waits full until the host picks
+// the team that answers, then counts down that team's turn; the last five
 // seconds pulse red. Judging and the answer reveal play on the same card.
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -78,7 +79,7 @@ export function QuestionCard({ info, live, now, revealed, onCue }: Props) {
   useEffect(() => {
     const before = prevAttempts.current;
     prevAttempts.current = attempts;
-    if (attempts > before && res && !res.correct) {
+    if (attempts > before && res && !res.correct && !res.timeout) {
       onCue?.("wrong");
        
       setWrongFlash((n) => n + 1);
@@ -162,7 +163,12 @@ export function QuestionCard({ info, live, now, revealed, onCue }: Props) {
         </motion.div>
       </motion.div>
       <div className="min-h-[4cqw] text-center text-[2cqw] font-bold">
-        {!revealed && live.answering && (
+        {!revealed && live.answering && res && !res.correct && res.team && res.team !== live.answering && (
+          <span className="me-[1cqw] text-red-300">
+            {res.timeout ? `انتهى وقت ${teamName(teamOf(info, res.team))}.` : `إجابة ${teamName(teamOf(info, res.team))} خاطئة.`} الفرصة للفريق الآخر!
+          </span>
+        )}
+        {!revealed && live.answering && !timeUp && (
           <motion.span className="inline-block" animate={{ opacity: [1, 0.55, 1] }} transition={{ duration: 1.2, repeat: Infinity }} style={{ color: teamOf(info, live.answering).color }}>
             {teamName(teamOf(info, live.answering))} تجيب الآن…
           </motion.span>
@@ -170,6 +176,8 @@ export function QuestionCard({ info, live, now, revealed, onCue }: Props) {
         {!revealed && !live.answering && res && !res.correct && res.team && (
           <span className="text-red-300">إجابة {teamName(teamOf(info, res.team))} خاطئة. الفرصة للفريق الآخر!</span>
         )}
+        {!revealed && !live.answering && !res && <span className="text-white/60">من يجيب؟</span>}
+        {revealed && res && !res.correct && live.attempts.length >= 2 && <span className="me-[1cqw] text-red-300">لم يجب أي فريق إجابة صحيحة.</span>}
         {revealed && res?.correct && res.team && (
           <span className="text-emerald-300">
             إجابة صحيحة! +{res.points} لـ{teamName(teamOf(info, res.team))}

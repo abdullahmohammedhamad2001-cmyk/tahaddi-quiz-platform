@@ -238,10 +238,10 @@ export function CompetitionWizard({ grades, sections, subjects, pool }: { grades
             <Err msg={errors.rounds?.[0]} />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">وقت السؤال</span>
+            <span className="text-sm font-semibold">وقت كل فريق للإجابة</span>
             <select className="input" value={String(v.timer ?? "auto")} onChange={(e) => set({ timer: e.target.value })}>
-              <option value="auto">حسب كل سؤال</option>
-              {[10, 15, 20, 30, 45, 60, 90].map((n) => (
+              <option value="auto">60 ثانية</option>
+              {[15, 20, 30, 45, 90, 120].map((n) => (
                 <option key={n} value={n}>{n} ثانية</option>
               ))}
             </select>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { hostCommand, rematchCompetition } from "@/app/actions/competitions";
 import { Stage, type StageInfo } from "@/components/competition/stage";
-import { COMPETITION_STATUS_LABELS, LIFELINE_LABELS, OPTION_LETTERS } from "@/lib/constants";
+import { COMPETITION_STATUS_LABELS, HOST_EXTRA_SECONDS, LIFELINE_LABELS, OPTION_LETTERS } from "@/lib/constants";
 import { parseLive, remainingMs, type Command, type FullQuestion } from "@/lib/competition/engine";
 import { liveVersion, type LiveRow } from "@/lib/competition/live";
 import { openDisplay, useLiveCompetition, useTicker } from "@/lib/competition/use-live";
@@ -101,7 +101,16 @@ export function HostView({
   const answering = live?.answering ?? null;
   const canPick = (t: Team) => inQuestion && !answering && !live?.attempts.includes(t);
   const canLifeline = (t: Team, k: LifelineKind) =>
-    inQuestion && !live!.attempts.includes(t) && live!.used[t][k] < settings.lifelines[k] && !(k === "fiftyFifty" && live!.hidden.length > 0);
+    inQuestion &&
+    !live!.attempts.includes(t) &&
+    live!.used[t][k] < settings.lifelines[k] &&
+    !(k === "fiftyFifty" && live!.hidden.length > 0) &&
+    !(k === "extraTime" && answering !== t);
+  const left = live?.timer ? Math.ceil(remainingMs(live.timer, serverNow()) / 1000) : null;
+  // the answering team's 60 seconds are over: the host gives more time or ends their turn
+  const timeUp = inQuestion && !!answering && left === 0;
+  const rival: Team | null = answering ? (answering === "A" ? "B" : "A") : null;
+  const rivalCanAnswer = !!rival && !live?.attempts.includes(rival);
   const anyLifeline = (["A", "B"] as Team[]).some((t) => canLifeline(t, "fiftyFifty") || canLifeline(t, "extraTime"));
 
   useEffect(() => {
@@ -115,17 +124,19 @@ export function HostView({
         return;
       }
       const map: Record<string, () => void> = {
-        " ": () => send(row.status === "draft" ? { type: "start" } : { type: "next" }),
+        " ": () => send(row.status === "draft" ? { type: "start" } : timeUp ? { type: "timeout" } : { type: "next" }),
         "1": () => send({ type: "team", team: "A" }),
         "2": () => send({ type: "team", team: "B" }),
-        c: () => send({ type: "judge", correct: true }),
-        w: () => send({ type: "judge", correct: false }),
+        t: () => send({ type: "judge", correct: true }),
+        f: () => send({ type: "judge", correct: false }),
+        e: () => send({ type: "extend" }),
+        n: () => send({ type: "timeout" }),
         l: () => anyLifeline && setLifelineMenu(true),
         p: () => send({ type: "pause" }),
         z: () => send({ type: "undo" }),
       };
       // Arabic keyboard layout: the same physical keys
-      const arabic: Record<string, string> = { "ؤ": "c", "ص": "w", "م": "l", "ح": "p", "ئ": "z", "١": "1", "٢": "2" };
+      const arabic: Record<string, string> = { "ف": "t", "ب": "f", "ث": "e", "ى": "n", "م": "l", "ح": "p", "ئ": "z", "١": "1", "٢": "2" };
       const fn = map[k] ?? map[arabic[e.key] ?? ""];
       if (!fn) return;
       e.preventDefault();
@@ -133,10 +144,9 @@ export function HostView({
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [send, row.status, lifelineMenu, anyLifeline]);
+  }, [send, row.status, lifelineMenu, anyLifeline, timeUp]);
 
   const current = live && live.question ? questions.find((q) => q.$id === live.question!.id) : null;
-  const left = live?.timer ? Math.ceil(remainingMs(live.timer, serverNow()) / 1000) : null;
   const team = (t: Team) => (t === "A" ? info.teamA : info.teamB);
   const nextLabel =
     row.status === "draft"
@@ -146,7 +156,11 @@ export function HostView({
         : row.phase === "round_title"
           ? "اعرض السؤال"
           : row.phase === "question"
-            ? "اكشف الإجابة"
+            ? timeUp
+              ? rivalCanAnswer
+                ? "انتهى وقتهم"
+                : "لم يجب أحد"
+              : "اكشف الإجابة"
             : row.phase === "reveal"
               ? "التالي"
               : row.phase === "leaderboard"
@@ -246,7 +260,10 @@ export function HostView({
                   <span>· {live.question.points * (live.challenge ? 2 : 1)} نقطة</span>
                   {live.challenge && <span className="rounded-full bg-red-500/20 px-2 text-red-200">سؤال التحدي × 2</span>}
                   {left !== null && row.phase === "question" && (
-                    <span className={`ms-auto font-display text-3xl ${left <= 5 ? "text-red-400" : "text-gold"}`}>{left}</span>
+                    <span className={`ms-auto font-display text-3xl ${answering && left <= 5 ? "text-red-400" : answering ? "text-gold" : "text-white/40"}`}>
+                      {answering && <span className="me-2 align-middle font-sans text-sm" style={{ color: team(answering).color }}>{team(answering).displayName}</span>}
+                      {left}
+                    </span>
                   )}
                 </div>
                 <p dir="auto" className="mb-4 text-2xl font-bold leading-relaxed">{current.text}</p>
@@ -262,15 +279,26 @@ export function HostView({
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-sm text-white/70">
-                  {answering
-                    ? `${team(answering).displayName} تجيب الآن. اضغط C إذا كانت صحيحة أو W إذا كانت خاطئة.`
-                    : row.phase === "question"
-                      ? live.attempts.length
-                        ? "الفريق الآخر يستطيع الإجابة الآن (1 أو 2)، أو اكشف الإجابة بالمسافة."
-                        : "من رفع يده أولاً؟ اضغط 1 أو 2."
-                      : "الإجابة ظاهرة على الشاشة. اضغط المسافة للمتابعة."}
-                </p>
+                {timeUp && answering ? (
+                  <div className="mt-3 rounded-xl border border-red-400/50 bg-red-500/15 p-3 text-sm text-red-50">
+                    <p className="mb-1 text-base font-bold">انتهى وقت {team(answering).displayName}.</p>
+                    <p>
+                      اضغط <Key>E</Key> لإعطائهم {HOST_EXTRA_SECONDS} ثانية إضافية، أو <Key>N</Key> (أو المسافة){" "}
+                      {rivalCanAnswer ? `لينتقل السؤال إلى ${team(rival!).displayName} مع وقت جديد.` : "ليُحسب أن الفريقين لم يجيبا وتظهر الإجابة."}
+                      {" "}وإذا أجابوا على الجرس استعمل <Key>T</Key> أو <Key>F</Key>.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm text-white/70">
+                    {answering
+                      ? `${team(answering).displayName} تجيب الآن والعداد يعد. اضغط T إذا كانت صحيحة أو F إذا كانت خاطئة.`
+                      : row.phase === "question"
+                        ? live.attempts.length
+                          ? "الفريق الآخر يستطيع الإجابة الآن (1 أو 2)، أو اكشف الإجابة بالمسافة."
+                          : "من يجيب؟ اضغط 1 أو 2 ويبدأ عداد الفريق."
+                        : "الإجابة ظاهرة على الشاشة. اضغط المسافة للمتابعة."}
+                  </p>
+                )}
               </>
             ) : (
               <p className="py-6 text-center text-lg text-white/70">
@@ -310,18 +338,32 @@ export function HostView({
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
               <BigButton
                 label={nextLabel}
                 hotkey="Space"
                 tone="gold"
                 disabled={busy || row.status === "paused"}
-                onClick={() => send(row.status === "draft" ? { type: "start" } : { type: "next" })}
+                onClick={() => send(row.status === "draft" ? { type: "start" } : timeUp ? { type: "timeout" } : { type: "next" })}
               />
               <BigButton label={info.teamA.displayName} hotkey="1" disabled={busy || !canPick("A")} onClick={() => send({ type: "team", team: "A" })} style={{ borderColor: info.teamA.color }} />
               <BigButton label={info.teamB.displayName} hotkey="2" disabled={busy || !canPick("B")} onClick={() => send({ type: "team", team: "B" })} style={{ borderColor: info.teamB.color }} />
-              <BigButton label="✓ صحيحة" hotkey="C" tone="green" disabled={busy || !inQuestion || !answering} onClick={() => send({ type: "judge", correct: true })} />
-              <BigButton label="✗ خاطئة" hotkey="W" tone="red" disabled={busy || !inQuestion || !answering} onClick={() => send({ type: "judge", correct: false })} />
+              <BigButton label="✓ صحيحة" hotkey="T" tone="green" disabled={busy || !inQuestion || !answering} onClick={() => send({ type: "judge", correct: true })} />
+              <BigButton label="✗ خاطئة" hotkey="F" tone="red" disabled={busy || !inQuestion || !answering} onClick={() => send({ type: "judge", correct: false })} />
+              <BigButton
+                label={`⏱ وقت إضافي +${HOST_EXTRA_SECONDS}`}
+                hotkey="E"
+                tone={timeUp ? "gold" : "ghost"}
+                disabled={busy || !inQuestion || !answering}
+                onClick={() => send({ type: "extend" })}
+              />
+              <BigButton
+                label={rivalCanAnswer || !answering ? "⏭ انتهى وقتهم، للفريق الآخر" : "⏭ انتهى وقتهم، لم يجب أحد"}
+                hotkey="N"
+                tone={timeUp ? "red" : "ghost"}
+                disabled={busy || !inQuestion || !answering}
+                onClick={() => send({ type: "timeout" })}
+              />
               <BigButton label="🛟 وسيلة مساعدة" hotkey="L" disabled={busy || !anyLifeline} onClick={() => setLifelineMenu(true)} />
               <BigButton
                 label={row.status === "paused" ? "▶ متابعة" : "⏸ إيقاف مؤقت"}
@@ -361,7 +403,7 @@ export function HostView({
           </details>
           <div className="glass p-4 text-xs leading-7 text-white/70">
             <p className="mb-1 font-bold text-white">الاختصارات</p>
-            <Key>Space</Key> التالي · <Key>1</Key>/<Key>2</Key> من أجاب · <Key>C</Key> صحيحة · <Key>W</Key> خاطئة · <Key>L</Key> مساعدة · <Key>P</Key> إيقاف · <Key>Z</Key> تراجع
+            <Key>Space</Key> التالي · <Key>1</Key>/<Key>2</Key> الفريق الذي يجيب (يبدأ عداده) · <Key>T</Key> صحيحة · <Key>F</Key> خاطئة · <Key>E</Key> وقت إضافي · <Key>N</Key> انتهى وقتهم · <Key>L</Key> مساعدة · <Key>P</Key> إيقاف · <Key>Z</Key> تراجع
           </div>
         </aside>
       </div>

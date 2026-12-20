@@ -1,7 +1,7 @@
 // The live competition as a pure state machine. The host's server action runs
 // it and saves the result in the competition row; the display only reads that
 // row. Nothing here touches Appwrite, so the demo runs the same rules.
-import { CHALLENGE_MULTIPLIER, DEFAULT_POINTS, DEFAULT_TIME_LIMIT, EXTRA_TIME_SECONDS } from "../constants";
+import { CHALLENGE_MULTIPLIER, DEFAULT_POINTS, EXTRA_TIME_SECONDS, HOST_EXTRA_SECONDS, TURN_SECONDS } from "../constants";
 import type { Category, CompetitionPhase, CompetitionSettings, CompetitionStatus, Difficulty, LifelineKind, Question, QuestionType, Team } from "../types";
 
 /** A question as the display may see it: no correct answer. */
@@ -46,7 +46,8 @@ export type LiveState = {
   /** teams that already answered this question wrong */
   attempts: Team[];
   hidden: number[];
-  lastResult: { team: Team | null; correct: boolean; points: number } | null;
+  /** timeout: the team's time ran out and the host ended their turn */
+  lastResult: { team: Team | null; correct: boolean; points: number; timeout?: boolean } | null;
   used: Record<Team, Record<LifelineKind, number>>;
   /** lifelines used on the current question, by team */
   usedNow: Partial<Record<Team, LifelineKind[]>>;
@@ -92,6 +93,10 @@ export type Command =
   | { type: "next" }
   | { type: "team"; team: Team }
   | { type: "judge"; correct: boolean }
+  /** more time for the team that is answering */
+  | { type: "extend" }
+  /** the answering team's time is over: the other team gets its turn, or nobody answered */
+  | { type: "timeout" }
   | { type: "lifeline"; kind: LifelineKind; team: Team }
   | { type: "pause" }
   | { type: "undo" }
@@ -160,7 +165,8 @@ export function parseLive(json: string | null | undefined): LiveState | null {
 }
 
 export const pointsOf = (q: Pick<FullQuestion, "points">, s: CompetitionSettings) => s.points ?? q.points ?? DEFAULT_POINTS;
-export const secondsOf = (q: Pick<FullQuestion, "timeLimit">, s: CompetitionSettings) => s.timer ?? q.timeLimit ?? DEFAULT_TIME_LIMIT;
+/** Seconds each team gets to answer once the host picks it (the wizard's time, or 60). */
+export const secondsOf = (_q: Pick<FullQuestion, "timeLimit">, s: CompetitionSettings) => s.timer ?? TURN_SECONDS;
 
 export function toLiveQuestion(q: FullQuestion, s: CompetitionSettings): LiveQuestion {
   return {
@@ -210,7 +216,8 @@ function showQuestion(g: Game, ctx: Ctx, index: number, tieBreaker: boolean): Ga
       roundSize: tieBreaker ? 1 : inRoundList.length,
       question: toLiveQuestion(q, ctx.settings),
       correctIndex: null,
-      timer: { durationMs: seconds * 1000, remainingMs: seconds * 1000, running: true, at: ctx.now },
+      // the clock waits, full, until the host picks the team that answers
+      timer: { durationMs: seconds * 1000, remainingMs: seconds * 1000, running: false, at: ctx.now },
       answering: null,
       attempts: [],
       hidden: [],
@@ -220,6 +227,22 @@ function showQuestion(g: Game, ctx: Ctx, index: number, tieBreaker: boolean): Ga
       challenge: !tieBreaker && ctx.settings.challenge && q.$id === last.$id && play.length > 1,
     },
   };
+}
+
+/** A fresh turn: the team answers and its own clock starts from the full time. */
+function turnOf(g: Game, ctx: Ctx, team: Team): LiveState {
+  const q = currentFull(g, ctx);
+  const ms = (q ? secondsOf(q, ctx.settings) : TURN_SECONDS) * 1000;
+  return { ...g.live, answering: team, timer: { durationMs: ms, remainingMs: ms, running: true, at: ctx.now } };
+}
+
+/** After a team failed (wrong or out of time): the other team's turn, or the answer if both failed. */
+function afterMiss(g: Game, ctx: Ctx, team: Team, pass: boolean): Game {
+  const attempts = g.live.attempts.includes(team) ? g.live.attempts : [...g.live.attempts, team];
+  const next: Game = { ...g, live: { ...g.live, attempts, answering: null } };
+  const rival = other(team);
+  if (pass && !attempts.includes(rival)) return { ...next, live: turnOf(next, ctx, rival) };
+  return reveal(next, ctx);
 }
 
 function currentFull(g: Game, ctx: Ctx): FullQuestion | null {
@@ -296,7 +319,7 @@ function step(g: Game, cmd: Exclude<Command, { type: "undo" }>, ctx: Ctx): { gam
       if (g.phase !== "question") return "اختيار الفريق يكون أثناء السؤال";
       if (live.answering) return `الفريق ${live.answering === "A" ? "الأول" : "الثاني"} يجيب الآن`;
       if (live.attempts.includes(cmd.team)) return "هذا الفريق أجاب على هذا السؤال";
-      return { game: { ...g, live: { ...live, answering: cmd.team, timer: freeze(live.timer, ctx.now) } }, events: [] };
+      return { game: { ...g, live: turnOf(g, ctx, cmd.team) }, events: [] };
     }
     case "judge": {
       if (g.phase !== "question" || !live.answering) return "اختر الفريق الذي أجاب أولاً (1 أو 2)";
@@ -321,18 +344,29 @@ function step(g: Game, cmd: Exclude<Command, { type: "undo" }>, ctx: Ctx): { gam
         live: { ...live, lastResult: { team, correct: cmd.correct, points } },
       };
       if (cmd.correct) return { game: reveal(scored, ctx), events: [event] };
-      const attempts = [...live.attempts, team];
-      if (ctx.settings.allowSteal && attempts.length < 2) {
-        // the other team may answer; the clock carries on
-        return { game: { ...scored, live: { ...scored.live, attempts, answering: null, timer: resume(timer, ctx.now) } }, events: [event] };
-      }
-      return { game: reveal({ ...scored, live: { ...scored.live, attempts } }, ctx), events: [event] };
+      // wrong: the other team gets its own full turn (if the steal option is on)
+      return { game: afterMiss(scored, ctx, team, ctx.settings.allowSteal), events: [event] };
+    }
+    case "extend": {
+      if (g.phase !== "question" || !live.answering || !live.timer) return "الوقت الإضافي يكون أثناء إجابة فريق";
+      const t = live.timer;
+      const add = HOST_EXTRA_SECONDS * 1000;
+      const left = remainingMs(t, ctx.now);
+      return { game: { ...g, live: { ...live, timer: { durationMs: Math.max(t.durationMs, left + add), remainingMs: left + add, running: true, at: ctx.now } } }, events: [] };
+    }
+    case "timeout": {
+      if (g.phase !== "question" || !live.answering) return "لا يوجد فريق يجيب الآن";
+      const team = live.answering;
+      // no answer: nothing is recorded for the team, and the question passes on
+      const missed: Game = { ...g, live: { ...live, lastResult: { team, correct: false, points: 0, timeout: true } } };
+      return { game: afterMiss(missed, ctx, team, true), events: [] };
     }
     case "lifeline": {
       if (g.phase !== "question") return "وسائل المساعدة تُستخدم أثناء السؤال";
       const limit = ctx.settings.lifelines[cmd.kind];
       if (live.used[cmd.team][cmd.kind] >= limit) return "انتهت هذه المساعدة لهذا الفريق";
       if (live.attempts.includes(cmd.team)) return "هذا الفريق أجاب على هذا السؤال";
+      if (cmd.kind === "extraTime" && live.answering !== cmd.team) return "الوقت الإضافي يُستخدم أثناء دور الفريق نفسه";
       let next: LiveState = {
         ...live,
         used: { ...live.used, [cmd.team]: { ...live.used[cmd.team], [cmd.kind]: live.used[cmd.team][cmd.kind] + 1 } },

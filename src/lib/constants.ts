@@ -76,5 +76,9 @@ export const QUESTIONS_PER_PAGE = 20;
 export const COMPETITION_STATUS_LABELS = { draft: "مسودة", live: "جارية", paused: "متوقفة مؤقتاً", finished: "انتهت" } as const;
 export const LIFELINE_LABELS = { fiftyFifty: "حذف إجابتين", extraTime: "وقت إضافي" } as const;
 export const EXTRA_TIME_SECONDS = 15;
+/** Each team's time to answer once the host picks it, when the competition sets none. */
+export const TURN_SECONDS = 60;
+/** What one press of "extra time" (E) on the host screen adds. */
+export const HOST_EXTRA_SECONDS = 15;
 export const CHALLENGE_MULTIPLIER = 2;
 export const COMPETITION_LIMITS = { minCount: 4, maxCount: 60, maxRounds: 6, maxLifelines: 3 } as const;

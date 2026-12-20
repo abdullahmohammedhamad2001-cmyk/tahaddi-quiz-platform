@@ -79,7 +79,7 @@ export function CompetitionDetail({ competition: c, info, settings, questions }:
           {settings.categories.length > 0 && <p><b>الفئات:</b> {settings.categories.map((x) => CATEGORY_LABELS[x]).join("، ")}</p>}
           {settings.chapters.length > 0 && <p><b>الفصول:</b> {settings.chapters.join("، ")}</p>}
           <p><b>الأسئلة:</b> {settings.count} في {settings.rounds} جولات{reserve.length ? " + سؤال حسم احتياطي" : ""}</p>
-          <p><b>الوقت:</b> {settings.timer ? `${settings.timer} ثانية` : "حسب كل سؤال"} · <b>النقاط:</b> {settings.points ?? "حسب كل سؤال"}</p>
+          <p><b>وقت كل فريق:</b> {settings.timer ?? 60} ثانية · <b>النقاط:</b> {settings.points ?? "حسب كل سؤال"}</p>
           <p>
             <b>المساعدات:</b> {lifelines.length ? lifelines.map((k) => `${LIFELINE_LABELS[k]} ×${settings.lifelines[k]}`).join("، ") : "بدون"}
             {settings.challenge && " · سؤال تحدي بنقاط مضاعفة"}
