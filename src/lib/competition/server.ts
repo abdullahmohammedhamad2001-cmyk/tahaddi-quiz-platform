@@ -111,22 +111,31 @@ export async function loadHostGame(id: unknown, ctx: TeacherContext) {
   return { competition, settings, questions };
 }
 
-/** Questions this school may use (its own and the shared bank), only the columns selection needs. */
-export async function listQuestionMeta(schoolId: string, max = 5000): Promise<QuestionMeta[]> {
+/**
+ * Questions this school may use (its own and the shared bank), only the columns selection needs.
+ * Pass `levels` (the grades' levels) to load only questions for those levels plus the ones tied to
+ * no level, so the pool stays small as the bank grows. All pages are read: a cap here used to cut
+ * the list (ordered by id) at 5000 rows, which hid whole subjects from the wizard.
+ */
+export async function listQuestionMeta(schoolId: string, levels?: number[]): Promise<QuestionMeta[]> {
   const s = (await createSessionClient())!;
   const out: QuestionMeta[] = [];
+  const levelFilter = levels && levels.length ? [Query.or([Query.isNull("level"), Query.equal("level", [...new Set(levels)])])] : [];
   let cursor: string | undefined;
-  while (out.length < max) {
+  // safety stop only (200 pages = 100,000 rows)
+  for (let page = 0; page < 200; page++) {
     const { rows } = await s.db.listRows<Question>({
       databaseId: DATABASE_ID,
       tableId: TABLES.questions,
       queries: [
         Query.or([Query.equal("schoolId", schoolId), Query.isNull("schoolId")]),
+        ...levelFilter,
         Query.select([...META_FIELDS]),
         Query.orderAsc("$id"),
         Query.limit(500),
         ...(cursor ? [Query.cursorAfter(cursor)] : []),
       ],
+      total: false,
     });
     out.push(...rows.map((r) => ({ $id: r.$id, type: r.type, subjectId: r.subjectId, chapter: r.chapter, category: r.category, level: r.level, stream: r.stream, difficulty: r.difficulty })));
     if (rows.length < 500) break;

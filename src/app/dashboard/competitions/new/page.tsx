@@ -8,12 +8,9 @@ export const metadata: Metadata = { title: "مسابقة جديدة" };
 
 export default async function NewCompetitionPage() {
   const ctx = await requireTeacher();
-  const [grades, sections, subjects, pool] = await Promise.all([
-    listGrades(ctx.school.$id),
-    listSections(ctx.school.$id),
-    listSubjects(),
-    listQuestionMeta(ctx.school.$id),
-  ]);
+  const [grades, sections, subjects] = await Promise.all([listGrades(ctx.school.$id), listSections(ctx.school.$id), listSubjects()]);
+  // only the levels this school teaches, so the list sent to the wizard stays small
+  const pool = grades.length ? await listQuestionMeta(ctx.school.$id, grades.map((g) => g.level)) : [];
   return (
     <div className="rise">
       <PageHeader title="مسابقة جديدة" subtitle="تُحفظ مسودة أولاً، فتراجع الأسئلة قبل أن تبدأ." />

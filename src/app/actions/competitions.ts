@@ -17,7 +17,7 @@ type CreateResult = { ok?: boolean; id?: string; error?: string; fieldErrors?: R
 
 /** Picks the questions and writes them as the competition's rows. */
 async function addQuestions(ctx: TeacherContext, competitionId: string, grade: Grade, sectionIds: string[], settings: CompetitionSettings) {
-  const [pool, seen] = await Promise.all([listQuestionMeta(ctx.school.$id), seenQuestionIds(sectionIds)]);
+  const [pool, seen] = await Promise.all([listQuestionMeta(ctx.school.$id, [grade.level]), seenQuestionIds(sectionIds)]);
   const picked = selectQuestions(pool, grade, settings, seen);
   if (!picked.ok) {
     return picked.available === 0
