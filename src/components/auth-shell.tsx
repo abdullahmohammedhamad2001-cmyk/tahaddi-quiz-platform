@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LegalFooter } from "@/components/legal-footer";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <Image src="/assets/img/logo.png" alt="تحدي" width={96} height={96} className="rounded-3xl shadow-2xl shadow-gold/20" />
         </Link>
         {children}
+        <LegalFooter className="mt-6" />
       </div>
     </main>
   );

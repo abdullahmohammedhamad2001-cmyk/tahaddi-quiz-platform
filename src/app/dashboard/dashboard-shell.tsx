@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LegalFooter } from "@/components/legal-footer";
 import { logout } from "@/app/actions/auth";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { fileUrl } from "@/lib/files";
@@ -80,6 +81,7 @@ export function DashboardShell({
         </header>
         <div className="overflow-x-auto border-b border-white/10 px-3 py-2 md:hidden"><SidebarNav items={items} horizontal /></div>
         <main className="mx-auto w-full max-w-6xl flex-1 p-5 md:p-8">{children}</main>
+        <LegalFooter className="border-t border-white/10" />
       </div>
     </div>
   );

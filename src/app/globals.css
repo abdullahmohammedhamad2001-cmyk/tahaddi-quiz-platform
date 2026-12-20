@@ -163,3 +163,11 @@ body {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+
+/* copyright and privacy pages */
+.legal h2 { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.35rem; font-weight: 800; color: var(--color-gold, #f5b700); }
+.legal h2:first-child { margin-top: 0; }
+.legal p { margin-bottom: 0.9rem; }
+.legal ul { margin-bottom: 0.9rem; padding-inline-start: 1.4rem; list-style: disc; }
+.legal li { margin-bottom: 0.35rem; }
+.legal strong { color: #fff; }

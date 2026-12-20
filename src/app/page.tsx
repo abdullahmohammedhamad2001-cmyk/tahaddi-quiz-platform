@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Champions } from "@/components/landing/champions";
 import { ContactForm } from "@/components/landing/contact-form";
+import { LegalFooter } from "@/components/legal-footer";
 import { IntroVideo } from "@/components/landing/intro-video";
 import { ScrollLink } from "@/components/landing/scroll-link";
 import { SocialIcons } from "@/components/landing/social-icons";
@@ -204,7 +205,7 @@ export default async function Home() {
           </ul>
           <SocialIcons />
         </div>
-        <p className="border-t border-white/5 py-4 text-center text-xs text-white/45">© {SITE.name}. جميع الحقوق محفوظة.</p>
+        <LegalFooter className="border-t border-white/5" />
       </footer>
     </div>
   );
