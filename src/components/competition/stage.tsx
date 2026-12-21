@@ -4,7 +4,7 @@
 // Sizes use container units (cqw) so the same stage fills the projector
 // window and fits the small preview on the host screen.
 import type { CSSProperties, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { parseLive, type LiveState } from "@/lib/competition/engine";
 import type { LiveRow } from "@/lib/competition/live";
@@ -22,6 +22,34 @@ import { VersusIntro } from "./scenes/versus-intro";
 import { WinnerCelebration } from "./scenes/winner-celebration";
 
 export type { StageInfo };
+
+/**
+ * Browsers before Chrome/Edge 105 and Safari 16 have no container units, so
+ * the build adds a var(--cqw) copy of every cqw size (scripts/postcss/cqw-fallback.cjs).
+ * Here the stage sets --cqw to 1% of its own width, which is what 1cqw means,
+ * and its 16:9 height where aspect-ratio is missing too (before Chrome/Edge 88).
+ */
+function useCqwFallback() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof CSS === "undefined" || CSS.supports("width", "1cqw")) return;
+    const noAspect = !CSS.supports("aspect-ratio", "16 / 9");
+    const set = () => {
+      el.style.setProperty("--cqw", `${el.clientWidth / 100}px`);
+      if (noAspect) el.style.height = `${(el.clientWidth * 9) / 16}px`;
+    };
+    set();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", set);
+      return () => window.removeEventListener("resize", set);
+    }
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return ref;
+}
 
 function ScoreBar({ info, row, live, delayCount }: { info: StageInfo; row: LiveRow; live: LiveState | null; delayCount: boolean }) {
   const side = (t: Team) => {
@@ -79,6 +107,7 @@ export function Stage({ info, row, serverNow, className = "", onCue, quiet = fal
   const now = serverNow();
   const running = !!live?.timer?.running && row.status === "live";
   useTicker(running || (!!live?.lastLifeline && now - live.lastLifeline.at < 4500), 200);
+  const stageRef = useCqwFallback();
   const style = { "--team-a": info.teamA.color, "--team-b": info.teamB.color, containerType: "inline-size" } as CSSProperties;
   const revealed = row.phase === "reveal";
   const gain = revealed && live?.lastResult?.correct && live.lastResult.team ? live.lastResult : null;
@@ -116,7 +145,7 @@ export function Stage({ info, row, serverNow, className = "", onCue, quiet = fal
 
   return (
     <MotionConfig reducedMotion="user">
-      <div dir="rtl" style={style} className={`relative flex aspect-video w-full flex-col overflow-hidden bg-navy p-[2.5cqw] text-white ${className}`}>
+      <div ref={stageRef} dir="rtl" style={style} className={`relative flex aspect-video w-full flex-col overflow-hidden bg-navy p-[2.5cqw] text-white ${className}`}>
         <div className="absolute inset-0 bg-cover bg-center opacity-45" style={{ backgroundImage: `url(${asset("/assets/img/stage-bg.jpg")})` }} />
         <div className="absolute inset-0 bg-gradient-to-b from-navy/30 via-navy/65 to-navy/95" />
         <div className="relative flex flex-1 flex-col gap-[2cqw]">

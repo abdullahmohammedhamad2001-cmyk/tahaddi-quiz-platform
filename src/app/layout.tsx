@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { OLD_BROWSER_NOTICE } from "@/lib/old-browser-notice";
 
 const lalezar = localFont({
   src: "../fonts/Lalezar-Regular.ttf",
@@ -27,6 +28,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" className={`${lalezar.variable} ${cairo.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: OLD_BROWSER_NOTICE }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
