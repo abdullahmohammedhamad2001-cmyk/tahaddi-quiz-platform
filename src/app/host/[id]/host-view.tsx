@@ -2,12 +2,13 @@
 // The teacher's control screen: big buttons, keyboard shortcuts, the correct
 // answer (only here), and a small copy of what the projector shows.
 import Link from "next/link";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { hostCommand, rematchCompetition } from "@/app/actions/competitions";
 import { Stage, type StageInfo } from "@/components/competition/stage";
 import { COMPETITION_STATUS_LABELS, HOST_EXTRA_SECONDS, LIFELINE_LABELS, OPTION_LETTERS } from "@/lib/constants";
 import { parseLive, remainingMs, type Command, type FullQuestion } from "@/lib/competition/engine";
 import { liveVersion, type LiveRow } from "@/lib/competition/live";
+import { hostKeyOf, keysChannelName, type HostKey, type KeysMessage } from "@/lib/competition/host-keys";
 import { openDisplay, useLiveCompetition, useTicker } from "@/lib/competition/use-live";
 import { useRemoteMute } from "@/lib/audio/use-show-audio";
 import { useRouter } from "next/navigation";
@@ -113,17 +114,11 @@ export function HostView({
   const rivalCanAnswer = !!rival && !live?.attempts.includes(rival);
   const anyLifeline = (["A", "B"] as Team[]).some((t) => canLifeline(t, "fiftyFifty") || canLifeline(t, "extraTime"));
 
+  // one handler for keys pressed here and keys passed on from the projector window
+  const onHostKey = useRef<(k: HostKey) => void>(() => {});
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = e.key.toLowerCase();
-      if (lifelineMenu) {
-        if (k === "escape") setLifelineMenu(false);
-        return;
-      }
-      const map: Record<string, () => void> = {
+    onHostKey.current = (k: HostKey) => {
+      const map: Record<HostKey, () => void> = {
         " ": () => send(row.status === "draft" ? { type: "start" } : timeUp ? { type: "timeout" } : { type: "next" }),
         "1": () => send({ type: "team", team: "A" }),
         "2": () => send({ type: "team", team: "B" }),
@@ -135,16 +130,41 @@ export function HostView({
         p: () => send({ type: "pause" }),
         z: () => send({ type: "undo" }),
       };
-      // Arabic keyboard layout: the same physical keys
-      const arabic: Record<string, string> = { "ف": "t", "ب": "f", "ث": "e", "ى": "n", "م": "l", "ح": "p", "ئ": "z", "١": "1", "٢": "2" };
-      const fn = map[k] ?? map[arabic[e.key] ?? ""];
-      if (!fn) return;
+      if (lifelineMenu) return;
+      map[k]();
+    };
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (lifelineMenu) {
+        if (e.key === "Escape") setLifelineMenu(false);
+        return;
+      }
+      const k = hostKeyOf(e.key);
+      if (!k) return;
       e.preventDefault();
-      fn();
+      onHostKey.current(k);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [send, row.status, lifelineMenu, anyLifeline, timeUp]);
+  }, [lifelineMenu]);
+
+  // keys pressed while the projector window has the focus
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(keysChannelName(row.$id));
+    ch.onmessage = (ev: MessageEvent<KeysMessage>) => {
+      const m = ev.data;
+      if (m?.type !== "key") return;
+      ch.postMessage({ type: "ack", id: m.id } satisfies KeysMessage);
+      onHostKey.current(m.key);
+    };
+    return () => ch.close();
+  }, [row.$id]);
 
   const current = live && live.question ? questions.find((q) => q.$id === live.question!.id) : null;
   const team = (t: Team) => (t === "A" ? info.teamA : info.teamB);
@@ -404,6 +424,7 @@ export function HostView({
           <div className="glass p-4 text-xs leading-7 text-white/70">
             <p className="mb-1 font-bold text-white">الاختصارات</p>
             <Key>Space</Key> التالي · <Key>1</Key>/<Key>2</Key> الفريق الذي يجيب (يبدأ عداده) · <Key>T</Key> صحيحة · <Key>F</Key> خاطئة · <Key>E</Key> وقت إضافي · <Key>N</Key> انتهى وقتهم · <Key>L</Key> مساعدة · <Key>P</Key> إيقاف · <Key>Z</Key> تراجع
+            <p className="mt-1">تشتغل حتى وأنت على نافذة العرض، ما دامت هذه الشاشة مفتوحة.</p>
           </div>
         </aside>
       </div>

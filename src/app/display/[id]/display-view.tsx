@@ -8,12 +8,14 @@ import { getAudio } from "@/lib/audio/manager";
 import { useShowAudio } from "@/lib/audio/use-show-audio";
 import type { LiveRow } from "@/lib/competition/live";
 import { useLiveCompetition } from "@/lib/competition/use-live";
+import { hostKeyOf, keysChannelName, type KeysMessage } from "@/lib/competition/host-keys";
 
 export function DisplayView({ info, initial, serverNow: initialNow }: { info: StageInfo; initial: LiveRow; serverNow: number }) {
   const { row, serverNow, connection } = useLiveCompetition(initial, initialNow);
   const { onCue, muted, unlocked, voiceOn } = useShowAudio(row);
   const [idle, setIdle] = useState(false);
   const [silent, setSilent] = useState(false);
+  const [noHost, setNoHost] = useState(false);
 
   // start loading the sounds right away
   useEffect(() => getAudio()?.preload(), []);
@@ -28,8 +30,41 @@ export function DisplayView({ info, initial, serverNow: initialNow }: { info: St
     };
     wake();
     addEventListener("mousemove", wake);
+    // the host's keys (Space, 1, 2, T, F, E, N, ...) go to the host screen, which may be behind this window
+    const ch = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(keysChannelName(initial.$id));
+    const waiting = new Map<number, ReturnType<typeof setTimeout>>();
+    let seq = 0;
+    let hideHint: ReturnType<typeof setTimeout> | undefined;
+    if (ch)
+      ch.onmessage = (ev: MessageEvent<KeysMessage>) => {
+        if (ev.data?.type !== "ack") return;
+        clearTimeout(waiting.get(ev.data.id));
+        waiting.delete(ev.data.id);
+        setNoHost(false);
+      };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "f" || e.key === "F") toggleFullscreen();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      const hostKey = hostKeyOf(e.key);
+      if (hostKey) {
+        e.preventDefault();
+        const id = ++seq;
+        ch?.postMessage({ type: "key", key: hostKey, id } satisfies KeysMessage);
+        waiting.set(
+          id,
+          setTimeout(() => {
+            waiting.delete(id);
+            setNoHost(true);
+            clearTimeout(hideHint);
+            hideHint = setTimeout(() => setNoHost(false), 6000);
+          }, 1200),
+        );
+        return;
+      }
       if (e.key === "m" || e.key === "M" || e.key === "ة") {
         const a = getAudio();
         a?.setMuted(!a.isMuted);
@@ -42,10 +77,13 @@ export function DisplayView({ info, initial, serverNow: initialNow }: { info: St
     addEventListener("keydown", onKey);
     return () => {
       clearTimeout(t);
+      clearTimeout(hideHint);
+      waiting.forEach(clearTimeout);
+      ch?.close();
       removeEventListener("mousemove", wake);
       removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [initial.$id]);
 
   const start = async (withSound: boolean) => {
     if (withSound) await getAudio()?.unlock();
@@ -69,9 +107,16 @@ export function DisplayView({ info, initial, serverNow: initialNow }: { info: St
           <p className="max-w-md text-center text-xs text-white/50">المتصفح لا يسمح بالصوت قبل الضغط على زر. اضغط مرة واحدة على هذه الشاشة قبل بدء المسابقة.</p>
         </div>
       )}
+      {noHost && (
+        <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center" dir="rtl">
+          <p className="rounded-xl border border-amber-400/50 bg-black/85 px-5 py-3 text-lg text-amber-100">
+            شاشة المقدم غير مفتوحة بهذا المتصفح. افتحها حتى تتحكم بالمسابقة من هنا أو من هناك.
+          </p>
+        </div>
+      )}
       <div className={`fixed left-3 top-3 flex items-center gap-2 transition-opacity ${idle ? "opacity-0" : "opacity-100"}`} dir="rtl">
         <button type="button" className="btn btn-ghost text-sm" onClick={() => toggleFullscreen()}>
-          ملء الشاشة (F)
+          ملء الشاشة (Enter)
         </button>
         {unlocked ? (
           <button type="button" className="btn btn-ghost text-sm" onClick={() => getAudio()?.setMuted(!muted)}>
