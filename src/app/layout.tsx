@@ -63,12 +63,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl" className={`${lalezar.variable} ${cairo.variable} h-full antialiased`}>
       <head>
+        <Analytics />
         <script dangerouslySetInnerHTML={{ __html: OLD_BROWSER_NOTICE }} />
       </head>
-      <body className="min-h-full flex flex-col">
-        {children}
-        <Analytics />
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

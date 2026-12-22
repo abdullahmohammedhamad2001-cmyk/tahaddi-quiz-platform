@@ -289,7 +289,7 @@ npm run appwrite:setup
 - `src/app/not-found.tsx` صفحة 404 عربية.
 - متغيرات الموقع الاختيارية بـ Appwrite Sites (تحتاج إعادة نشر بعد التغيير):
   - `GOOGLE_SITE_VERIFICATION`: كود Google Search Console (قيمة content بوسم التحقق).
-  - `GA_MEASUREMENT_ID`: رقم Google Analytics 4 مثل `G-XXXXXXXXXX`.
+  - `GA_MEASUREMENT_ID`: رقم وسم Google من Analytics مثل `GTM-XXXXXXX` أو `G-XXXXXXXXXX`، ينحط داخل head بكل صفحة.
 
 ## درع الشعبة
 
