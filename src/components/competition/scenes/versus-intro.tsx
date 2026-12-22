@@ -75,7 +75,7 @@ export function VersusIntro({ info, still = false, subtitle, onCue, onComplete }
         />
       )}
       <motion.div className="relative flex flex-col items-center gap-[0.6cqw]" initial={play ? { opacity: 0, y: "-2cqw" } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: d(2.3), duration: 0.5 }}>
-        <img src={info.schoolLogoUrl ?? asset("/assets/img/logo.png")} alt="" className="h-[6cqw] w-[6cqw] rounded-[1.2cqw] object-cover" />
+        <img src={info.schoolLogoUrl ?? asset("/assets/img/logo.png")} alt={`شعار ${info.schoolName}`} className="h-[6cqw] w-[6cqw] rounded-[1.2cqw] object-cover" />
         <p className="text-[1.5cqw] text-white/70">{info.schoolName}</p>
         <h1 className="font-display text-[4.6cqw] leading-tight gold-text">{info.name}</h1>
       </motion.div>

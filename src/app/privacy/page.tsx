@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { SITE } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "سياسة الخصوصية" };
+export const metadata: Metadata = pageMetadata({
+  title: "سياسة الخصوصية",
+  description: "ما البيانات التي تجمعها منصة تحدي للمسابقات المدرسية، ولماذا، وأين تُحفظ، ومن يستطيع رؤيتها.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="سياسة الخصوصية" updated="20 كانون الأول 2026">
+    <LegalPage title="سياسة الخصوصية" path="/privacy" updated="20 كانون الأول 2026">
       <p>
         توضح هذه الصفحة البيانات التي تجمعها منصة «{SITE.name}» للمسابقات المدرسية، ولماذا نجمعها، وأين تُحفظ،
         ومن يستطيع رؤيتها. نحن نجمع فقط ما تحتاجه المنصة لتعمل.

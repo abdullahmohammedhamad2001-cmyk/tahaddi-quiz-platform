@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Champions } from "@/components/landing/champions";
@@ -8,6 +9,13 @@ import { ScrollLink } from "@/components/landing/scroll-link";
 import { SocialIcons } from "@/components/landing/social-icons";
 import { getPublicChampions } from "@/lib/public-board";
 import { SITE } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import { homeLd, pageMetadata, SEO_DESCRIPTION } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  ...pageMetadata({ description: SEO_DESCRIPTION, path: "/" }),
+  title: { absolute: "تحدي | منصة المسابقات المدرسية بين الشعب وبنك الأسئلة" },
+};
 
 // the leaderboard is read on every visit
 export const dynamic = "force-dynamic";
@@ -25,21 +33,25 @@ const FEATURES = [
   {
     img: "/assets/img/features/feature-1.jpg",
     title: "كل شعبة بدرعها",
+    alt: "دروع الشعب وشعاراتها على شاشة العرض في منصة تحدي",
     text: "سجّل الصفوف والشعب مرة واحدة، وكل شعبة تأخذ درعاً وشعاراً بألوانها يظهر على شاشة العرض.",
   },
   {
     img: "/assets/img/features/feature-2.jpg",
     title: "المعلم يدير والقاعة تشاهد",
+    alt: "المعلم يدير المسابقة من حاسوبه والطلاب يشاهدون على البروجكتر",
     text: "شاشة المقدم على حاسوب المعلم، وشاشة العرض على البروجكتر. ضغطة واحدة تنقل المسابقة للخطوة التالية.",
   },
   {
     img: "/assets/img/features/feature-3.jpg",
     title: "مباشر ومتزامن",
+    alt: "سؤال ومؤقت ونقاط مباشرة على شاشة عرض المسابقة",
     text: "الأسئلة والمؤقت والإجابات والنقاط تظهر على شاشة العرض لحظة بلحظة، مع وسائل مساعدة ومشاهد متحركة وأصوات.",
   },
   {
     img: "/assets/img/features/feature-4.jpg",
     title: "ترتيب وتقارير",
+    alt: "ترتيب الشعب بالنقاط وتقرير المسابقة",
     text: "ترتيب الشعب بالنقاط والانتصارات ونسبة الفوز، وسجل لكل شعبة، وتقرير PDF بعد كل مسابقة.",
   },
 ];
@@ -60,10 +72,11 @@ export default async function Home() {
   const champions = await getPublicChampions();
   return (
     <div className="min-h-screen bg-navy">
+      <JsonLd data={homeLd()} />
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy/85 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/assets/img/logo.png" alt="" width={40} height={40} className="rounded-xl" />
+            <Image src="/assets/img/logo.png" alt="شعار منصة تحدي" width={40} height={40} className="rounded-xl" />
             <span className="font-display text-2xl gold-text">{SITE.name}</span>
           </Link>
           <ul className="mx-auto hidden items-center gap-5 text-sm text-white/75 lg:flex">
@@ -114,7 +127,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {FEATURES.map((f) => (
               <article key={f.title} className="glass overflow-hidden p-0">
-                <Image src={f.img} alt="" width={800} height={600} className="aspect-[4/3] w-full object-cover" />
+                <Image src={f.img} alt={f.alt} width={800} height={600} className="aspect-[4/3] w-full object-cover" />
                 <div className="p-6">
                   <h3 className="text-xl font-bold text-gold">{f.title}</h3>
                   <p className="mt-2 text-white/75">{f.text}</p>
@@ -179,7 +192,7 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 md:flex-row md:items-start md:justify-between">
           <div className="flex max-w-sm flex-col gap-3">
             <div className="flex items-center gap-2">
-              <Image src="/assets/img/logo.png" alt="" width={44} height={44} className="rounded-xl" />
+              <Image src="/assets/img/logo.png" alt="شعار منصة تحدي" width={44} height={44} className="rounded-xl" />
               <span className="font-display text-3xl gold-text">{SITE.name}</span>
             </div>
             <p className="text-sm text-white/60">{SITE.tagline}: مسابقات مباشرة بين الشعب على شاشة العرض، مع ترتيب ونقاط وتقارير.</p>

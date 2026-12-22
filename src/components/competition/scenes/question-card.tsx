@@ -130,7 +130,7 @@ export function QuestionCard({ info, live, now, revealed, onCue }: Props) {
           </div>
           {!revealed && <TimerRing live={live} now={now} />}
         </div>
-        {q.mediaFileId && <img src={fileUrl("question-media", q.mediaFileId)} alt="" className="mx-auto max-h-[18cqw] rounded-[1cqw] object-contain" />}
+        {q.mediaFileId && <img src={fileUrl("question-media", q.mediaFileId)} alt="صورة السؤال" className="mx-auto max-h-[18cqw] rounded-[1cqw] object-contain" />}
         <motion.div
           key={wrongFlash}
           className="relative grid grid-cols-2 gap-[1.2cqw]"

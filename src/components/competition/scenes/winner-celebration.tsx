@@ -67,7 +67,7 @@ export function WinnerCelebration({ info, scoreA, scoreB, quiet = false, onCue, 
           <div className="relative flex items-end gap-[2cqw]">
             <motion.img
               src={asset("/assets/img/trophy.webp")}
-              alt=""
+              alt="كأس الفائز"
               className="w-[11cqw] drop-shadow-[0_0_3cqw_rgba(245,183,0,.6)]"
               initial={reduce ? { opacity: 0 } : { y: "30cqw", opacity: 0, scale: 0.6 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}

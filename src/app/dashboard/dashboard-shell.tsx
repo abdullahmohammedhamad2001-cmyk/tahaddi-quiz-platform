@@ -55,7 +55,7 @@ export function DashboardShell({
           <div className="glass flex items-center gap-3 p-3">
             {school.logoFileId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={fileUrl("school-logos", school.logoFileId)} alt="" className="h-10 w-10 rounded-lg object-cover" />
+              <img src={fileUrl("school-logos", school.logoFileId)} alt={`شعار ${school.name}`} className="h-10 w-10 rounded-lg object-cover" />
             ) : (
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold/15 text-xl">🏫</span>
             )}

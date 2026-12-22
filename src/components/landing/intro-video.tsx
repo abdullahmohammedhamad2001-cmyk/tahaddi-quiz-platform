@@ -31,7 +31,7 @@ export function IntroVideo() {
         </video>
       ) : (
         <>
-          <Image src={POSTER} alt="" fill sizes="(min-width: 896px) 896px, 100vw" className="object-cover opacity-60" />
+          <Image src={POSTER} alt="فيديو تعريفي بمنصة تحدي للمسابقات المدرسية" fill sizes="(min-width: 896px) 896px, 100vw" className="object-cover opacity-60" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-navy/40 text-center">
             <span className="grid h-20 w-20 place-items-center rounded-full border-2 border-gold/70 bg-navy/60 text-3xl text-gold">▶</span>
             <p className="font-bold text-white/85">{state === "checking" ? "…" : "الفيديو التعريفي قريباً"}</p>

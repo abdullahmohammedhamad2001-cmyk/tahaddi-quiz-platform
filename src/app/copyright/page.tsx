@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { SITE } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "الحقوق والملكية الفكرية" };
+export const metadata: Metadata = pageMetadata({
+  title: "الحقوق والملكية الفكرية",
+  description: "حقوق منصة تحدي للمسابقات المدرسية: ملكية الفكرة والتصميم والشعار والأسئلة، وشروط استخدام محتوى المنصة.",
+  path: "/copyright",
+});
 
 export default function CopyrightPage() {
   return (
-    <LegalPage title="الحقوق والملكية الفكرية" updated="20 كانون الأول 2026">
+    <LegalPage title="الحقوق والملكية الفكرية" path="/copyright" updated="20 كانون الأول 2026">
       <p className="text-center text-xl font-bold text-white">© {SITE.name}. جميع الحقوق محفوظة.</p>
 
       <h2>ملكية المنصة</h2>

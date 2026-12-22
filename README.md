@@ -279,6 +279,18 @@ npm run appwrite:setup
 ```
 السكربت يضيف الناقص فقط ولا يمسّ بياناتك.
 
+## السيو ومحركات البحث
+
+- العنوان الأساسي للموقع ثابت في `src/lib/seo.ts` (`SITE_URL = https://tahaddi.com.de`)، وكل صفحة عامة تأشر عليه برابط canonical حتى لو انفتحت من الرابط القديم.
+- الصفحات العامة (الرئيسية، التسجيل، الخصوصية، الحقوق) لها عنوان ووصف خاص وصورة مشاركة `public/og-image.jpg` (1200×630).
+- `src/app/sitemap.ts` يولّد `/sitemap.xml`، و`src/app/robots.ts` يولّد `/robots.txt`.
+- لوحة المدرسة، الأدمن، شاشة المقدم، شاشة العرض، الدخول وتأكيد البريد عليها noindex.
+- البيانات المنظمة (JSON-LD): Organization وWebSite وSoftwareApplication بالرئيسية، وBreadcrumbList بصفحتي الخصوصية والحقوق.
+- `src/app/not-found.tsx` صفحة 404 عربية.
+- متغيرات الموقع الاختيارية بـ Appwrite Sites (تحتاج إعادة نشر بعد التغيير):
+  - `GOOGLE_SITE_VERIFICATION`: كود Google Search Console (قيمة content بوسم التحقق).
+  - `GA_MEASUREMENT_ID`: رقم Google Analytics 4 مثل `G-XXXXXXXXXX`.
+
 ## درع الشعبة
 
 الدالة `appwrite/functions/generate-section-logo` ترسم درعاً لكل شعبة: قالب الدرع ملوّن بلون الشعبة، وحرف الشعبة في الوسط، واسم الصف على شريط ذهبي، ثم ترفع الصورة وتربطها بالشعبة.

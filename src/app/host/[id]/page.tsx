@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/seo";
 import Link from "next/link";
 import { isAppwriteConfigured } from "@/lib/appwrite/server";
 import { SetupNotice } from "@/components/setup-notice";
@@ -6,7 +7,7 @@ import { toLiveRow } from "@/lib/competition/live";
 import { loadHostGame, loadStageInfo, requireTeacher, serverClock } from "@/lib/competition/server";
 import { HostView } from "./host-view";
 
-export const metadata: Metadata = { title: "تحكم المقدم" };
+export const metadata: Metadata = { title: "تحكم المقدم", ...PRIVATE_PAGE };
 
 export default async function HostPage({ params }: PageProps<"/host/[id]">) {
   if (!isAppwriteConfigured()) return <SetupNotice />;

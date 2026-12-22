@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_PAGE } from "@/lib/seo";
 import Link from "next/link";
 import { isAppwriteConfigured } from "@/lib/appwrite/server";
 import { SetupNotice } from "@/components/setup-notice";
@@ -6,7 +7,7 @@ import { toLiveRow } from "@/lib/competition/live";
 import { getOwnCompetition, loadStageInfo, requireTeacher, serverClock } from "@/lib/competition/server";
 import { DisplayView } from "./display-view";
 
-export const metadata: Metadata = { title: "شاشة العرض" };
+export const metadata: Metadata = { title: "شاشة العرض", ...PRIVATE_PAGE };
 
 export default async function DisplayPage({ params }: PageProps<"/display/[id]">) {
   if (!isAppwriteConfigured()) return <SetupNotice />;

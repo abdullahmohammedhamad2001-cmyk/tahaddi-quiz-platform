@@ -39,7 +39,7 @@ export function QuestionCard({ q, subject, who }: { q: Question; subject?: Subje
         <p dir="auto" className="flex-1 text-lg font-semibold leading-relaxed">{q.text}</p>
         {q.mediaFileId && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={fileUrl("question-media", q.mediaFileId)} alt="" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+          <img src={fileUrl("question-media", q.mediaFileId)} alt="صورة السؤال" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
         )}
       </div>
 

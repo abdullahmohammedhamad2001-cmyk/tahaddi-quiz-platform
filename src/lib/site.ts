@@ -4,7 +4,7 @@ export const SITE = {
   name: "تحدي",
   tagline: "منصة المسابقات المدرسية",
   /** Public address of the live site; emails load the logo from here. */
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://tahaddi-quiz.appwrite.network",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://tahaddi.com.de",
   /** Phone or WhatsApp number shown in the footer, e.g. "+964 770 000 0000". */
   phone: "",
   email: "",
