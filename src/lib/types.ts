@@ -51,6 +51,8 @@ export type ActionState = {
   message?: string;
   error?: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  /** What was typed, so a form can show it again after an error. */
+  values?: Record<string, string>;
 };
 
 export type CurrentUser = {

@@ -20,13 +20,14 @@ export async function requestDemo(_: ActionState, formData: FormData): Promise<A
   // Bots fill every field, people never see this one.
   if (String(formData.get("website") ?? "").trim()) return { ok: true, message: DONE };
 
+  const values = typedValues(formData);
   const parsed = demoRequestSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const ip = await clientIp();
   const check = await verifyTurnstile(formData, ip);
   if (check === "failed") {
-    return { error: "لم نتمكن من التأكد أنك لست روبوتاً. أكمل التحقق تحت الاستمارة ثم أرسل مرة ثانية." };
+    return { error: "لم نتمكن من التأكد أنك لست روبوتاً. أكمل التحقق تحت الاستمارة ثم أرسل مرة ثانية.", values };
   }
 
   try {
@@ -42,7 +43,7 @@ export async function requestDemo(_: ActionState, formData: FormData): Promise<A
       });
       const limit = check === "unavailable" ? LIMIT_WITHOUT_CHECK : LIMIT_PER_HOUR;
       if (total >= limit) {
-        return { error: "وصلتنا طلبات كثيرة من هذا الجهاز خلال الساعة الأخيرة. حاول بعد ساعة، أو تواصل معنا مباشرة." };
+        return { error: "وصلتنا طلبات كثيرة من هذا الجهاز خلال الساعة الأخيرة. حاول بعد ساعة، أو تواصل معنا مباشرة.", values };
       }
     }
 
@@ -60,7 +61,16 @@ export async function requestDemo(_: ActionState, formData: FormData): Promise<A
       },
     });
   } catch {
-    return { error: "تعذّر إرسال الطلب الآن، حاول بعد قليل." };
+    return { error: "تعذّر إرسال الطلب الآن، حاول بعد قليل.", values };
   }
   return { ok: true, message: DONE };
+}
+
+const FIELDS = ["name", "schoolName", "phone", "email", "governorate", "message"] as const;
+
+/** The visitor's own entries, sent back so the form keeps them after an error. */
+function typedValues(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of FIELDS) out[key] = String(formData.get(key) ?? "").slice(0, 1000);
+  return out;
 }
