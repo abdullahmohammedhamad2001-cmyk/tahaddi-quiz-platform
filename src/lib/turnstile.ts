@@ -43,7 +43,9 @@ export async function verifyTurnstile(formData: FormData, ip: string | null): Pr
     });
     clearTimeout(timer);
     if (!res.ok) return "unavailable";
-    const data = (await res.json()) as { success?: boolean };
+    const data = (await res.json()) as { success?: boolean; action?: string };
+    // a token made for another form or site is no good here
+    if (data.action && data.action !== "demo_request") return "failed";
     return data.success ? "passed" : "failed";
   } catch {
     return "unavailable";

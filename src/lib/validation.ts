@@ -87,8 +87,27 @@ export const schoolSchema = z.object({
 
 export const demoRequestSchema = z.object({
   name: z.string().trim().min(2, { error: "اكتب اسمك" }).max(120, { error: "الاسم طويل جداً" }),
-  schoolName: z.string().trim().min(3, { error: "اكتب اسم المدرسة" }).max(160, { error: "اسم المدرسة طويل جداً" }),
-  phone: z.string().trim().regex(/^[0-9+\s-]{7,20}$/, { error: "اكتب رقم هاتف صحيحاً" }),
+  // Bots send one random English word here; real requests name the school in
+  // Arabic (or Kurdish) script, or in more than one word.
+  schoolName: z
+    .string()
+    .trim()
+    .min(3, { error: "اكتب اسم المدرسة" })
+    .max(160, { error: "اسم المدرسة طويل جداً" })
+    .refine((v) => /[\u0600-\u06FF]/.test(v) || v.split(/\s+/).length >= 2, { error: "اكتب اسم المدرسة كاملاً" }),
+  // Iraqi numbers only (07…, 9647…, +9647…, Arabic digits too), saved as +9647…
+  phone: z
+    .string()
+    .trim()
+    .max(32, { error: "اكتب رقم هاتف صحيحاً" })
+    .transform((v, ctx) => {
+      const phone = normalizePhone(v);
+      if (!phone || !/^\+9647\d{9}$/.test(phone)) {
+        ctx.addIssue({ code: "custom", message: "اكتب رقم هاتف عراقي، مثل 07701234567" });
+        return z.NEVER;
+      }
+      return phone;
+    }),
   email: z.union([z.literal(""), z.email({ error: "البريد الإلكتروني غير صحيح" })]).optional(),
   governorate: z.union([z.literal(""), z.enum(GOVERNORATES)]).optional(),
   message: z.string().trim().max(1000, { error: "الرسالة طويلة جداً (1000 حرف كحد أقصى)" }).optional(),

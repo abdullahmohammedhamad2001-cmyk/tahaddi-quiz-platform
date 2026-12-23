@@ -30,7 +30,7 @@ export function ContactForm({ turnstileSiteKey }: { turnstileSiteKey?: string | 
         <input id="schoolName" name="schoolName" defaultValue={v.schoolName} autoComplete="organization" className="input" required />
       </Field>
       <Field label="رقم الهاتف أو واتساب" name="phone" errors={state.fieldErrors}>
-        <input id="phone" name="phone" defaultValue={v.phone} type="tel" dir="ltr" autoComplete="tel" className="input text-left" required />
+        <input id="phone" name="phone" defaultValue={v.phone} placeholder="07XXXXXXXXX" type="tel" dir="ltr" autoComplete="tel" className="input text-left" required />
       </Field>
       <Field label="البريد الإلكتروني (اختياري)" name="email" errors={state.fieldErrors}>
         <input id="email" name="email" defaultValue={v.email} type="email" dir="ltr" autoComplete="email" className="input text-left" />
