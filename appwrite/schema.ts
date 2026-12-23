@@ -239,8 +239,10 @@ export const tables: TableDef[] = [
       { key: "status", type: "varchar", size: 16, default: "new" },
       { key: "replyText", type: "text" },
       { key: "repliedAt", type: "datetime" },
+      // sha256 of the sender's IP, for the per-device rate limit (raw IP never stored)
+      { key: "ipHash", type: "varchar", size: 64 },
     ],
-    indexes: [],
+    indexes: [{ key: "ipHash_idx", type: "key", columns: ["ipHash"] }],
   },
   {
     // Sign-up email codes sent from the platform's own domain (Resend).

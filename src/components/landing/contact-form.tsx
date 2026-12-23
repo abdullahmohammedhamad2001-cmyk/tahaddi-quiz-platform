@@ -5,8 +5,9 @@ import { requestDemo } from "@/app/actions/contact";
 import { Field, FormMessage, SubmitButton } from "@/components/ui";
 import { GOVERNORATES } from "@/lib/constants";
 import type { ActionState } from "@/lib/types";
+import { TurnstileWidget } from "./turnstile-widget";
 
-export function ContactForm() {
+export function ContactForm({ turnstileSiteKey }: { turnstileSiteKey?: string | null }) {
   const [state, action] = useActionState<ActionState, FormData>(requestDemo, {});
   if (state.ok) {
     return (
@@ -46,6 +47,7 @@ export function ContactForm() {
       </Field>
       {/* honeypot: hidden from people, bots fill it */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+      {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} resetKey={state} />}
       <div className="flex flex-col gap-3 sm:col-span-2">
         <FormMessage state={state} />
         <SubmitButton pendingText="جارٍ الإرسال…">اطلب عرض تجريبي</SubmitButton>

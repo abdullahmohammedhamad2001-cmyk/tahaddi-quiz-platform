@@ -9,6 +9,7 @@ import { ScrollLink } from "@/components/landing/scroll-link";
 import { SocialIcons } from "@/components/landing/social-icons";
 import { getPublicChampions } from "@/lib/public-board";
 import { SITE } from "@/lib/site";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { JsonLd } from "@/components/json-ld";
 import { homeLd, pageMetadata, SEO_DESCRIPTION } from "@/lib/seo";
 
@@ -184,7 +185,7 @@ export default async function Home() {
         <section id="contact" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20">
           <h2 className="text-center font-display text-4xl gold-text md:text-5xl">اطلب عرض تجريبي</h2>
           <p className="mb-8 mt-3 text-center text-white/65">اترك بياناتك ونتواصل معك لترتيب عرض قصير للمنصة في مدرستك.</p>
-          <ContactForm />
+          <ContactForm turnstileSiteKey={turnstileSiteKey()} />
         </section>
       </main>
 
